@@ -1,2 +1,142 @@
-# FinLens
-財報透視鏡
+# 財報透鏡 FinLens 獨立版
+
+要上傳 GitHub？根目錄已附 `index.html`。請先看 [GITHUB-上傳說明.md](GITHUB-上傳說明.md)，將解壓後的內容直接放進 repository 根目錄。GitHub Pages 可執行畫面、搜尋與瀏覽器內的 SGD 掃描；會員資料庫與行情需要 Node.js 後端。
+
+這是可自行執行的完整專案，不需要 Lovable、Supabase、雲端 API 金鑰或付費服務。網頁版與手機版分開實作，各有自己的 HTML、JavaScript 入口、首頁、導覽與 CSS，不再使用合併畫面或 iframe 預覽。
+
+| 版本 | 程式資料夾 | Windows 啟動檔 | 預設網址 |
+| --- | --- | --- | --- |
+| 網頁版 | `public/web/` | `start-web.cmd` | http://localhost:3000/web/ |
+| 手機版 | `public/mobile/` | `start-mobile.cmd` | http://localhost:3000/mobile/ |
+
+網頁版使用側邊欄與桌面研究工作台。手機版使用獨立的首頁、公司列表與底部導覽，在電腦上開啟手機版也會維持手機配置。登入資料庫、文件解析與原始 SGD 模型共同使用；同一個帳號可在兩個入口使用。
+
+## 開啟方式
+
+1. 電腦需有 **Node.js 22.13 以上版本**（建議使用目前的 Node.js LTS）。
+2. 解壓縮整個資料夾，保留內部目錄。
+3. Windows 要看網頁版就雙擊 `start-web.cmd`，要看手機版就雙擊 `start-mobile.cmd`。程式會自動開啟該版本的獨立頁面。`start.cmd` 與 `啟動財報透鏡.cmd` 預設開啟網頁版。也可以執行：
+
+   ```powershell
+   node launcher.mjs --web
+   node launcher.mjs --mobile
+   ```
+
+4. 預設在瀏覽器開啟：
+   - 網頁版：http://localhost:3000/web/
+   - 手機版：http://localhost:3000/mobile/
+5. 保持執行中的視窗開啟，按 `Ctrl+C` 可停止。
+
+重複開啟時，如果相同專案與資料庫的服務已在執行，就會直接開啟現有網站。若 3000 被其他服務占用，會自動嘗試 3001、3002 等連接埠；請以視窗中實際顯示的網址為準。程式不會關閉其他服務。
+
+Windows 啟動檔使用純 ASCII 內容與 CRLF 換行，避免中文批次指令解析亂碼。Node.js 22 顯示的 SQLite ExperimentalWarning 是版本提示，不代表啟動失敗。
+
+交付的壓縮檔已包含原始 SGD 模型與 PDF.js，不必先安裝 npm 套件，也沒有前端編譯步驟。完整會員與資料庫功能需要 Node.js 伺服器。
+
+若使用 GitHub Pages，請透過 GitHub 提供的 HTTPS 網址開啟，不要以 `file://` 直接開啟 HTML。靜態模式會顯示後端未啟動的提示，但搜尋、文件掃描與摘要匯出仍可使用。
+
+## 可以操作的功能
+
+- 正式台股公司名單搜尋，支援上市／上櫃篩選。
+- PDF、UTF-8 TXT、貼上文字分析；最大 25 MB。
+- 原始 SGD 模型在瀏覽器 Web Worker 執行，保持原始權重、分數與分類門檻。
+- 分數、文字特徵、原文標示、同一份原檔重載驗證。
+- 僅以帳號與密碼註冊、登入、登出；個人名稱與預設年度設定，電子郵件可之後選填。
+- 追蹤公司、保存與刪除分析摘要、歷年模型分數圖。
+- PDF 摘要透過瀏覽器列印產生，搭配系統中文字型；請在列印視窗選「另存為 PDF」。
+- JSON 摘要匯出，不包含原始全文。
+- 分開的網頁版、手機版，兩個入口都能登入、掃描、保存與查看紀錄。
+
+「使用示範文字體驗」使用明確標示的操作示範文字，並非任何公司的真實財報。示範分數仍由原始模型計算，示範結果不寫入資料庫。
+
+## 手機版
+
+手機版由 `public/mobile/index.html` 載入自己的 `app.js`、`views.js` 與 `styles.css`，使用固定的手機導覽；不會因為螢幕寬度改成桌面版。手機專用的 App manifest 與 Service Worker 範圍限於 `/mobile/`，可使用手機瀏覽器的「加入主畫面」。**未提供 Android APK 或 iOS 原生安裝檔。**
+
+如要在同一個 Wi-Fi 的手機上開啟，可在 PowerShell 執行：
+
+```powershell
+$env:HOST = '0.0.0.0'
+node server.mjs
+```
+
+手機使用 `http://電腦的區域網路IP:3000/mobile/` 開啟。部分瀏覽器功能（包含文件 SHA-256 指紋與加入主畫面）需要安全環境；**完整手機掃描與安裝請使用 HTTPS 網址**。電腦的 `http://localhost:3000` 屬於瀏覽器支援的安全本機環境。
+
+## 資料庫與資料保留
+
+第一次啟動時自動建立 `data/finlens.sqlite`。每個帳號的報告、追蹤與設定均由伺服器依登入者 ID 限定查詢。報告與分析結果在同一個 SQLite transaction 內保存，不會留下只存一半的資料。
+
+密碼以隨機鹽值與 scrypt 雜湊保存；登入憑證使用 HttpOnly、SameSite=Strict cookie，資料庫只存憑證雜湊。
+
+原始檔案與全文只在瀏覽器記憶體存在，重新整理或關閉後不保留。資料庫只保存公司代碼、年度、文件類型、檔名、SHA-256 指紋、模型版本、分數、最多 24 個文字特徵與處理時間。匯出 JSON 也不包含全文。
+
+註冊只需要帳號與密碼，預設顯示名稱等同帳號。帳號為 3–40 個字元，可用英文、數字、底線、句點與連字號，不區分大小寫。電子郵件是「個人資料」頁面的選填欄位，可之後補上、修改或清空；不作為登入識別。此版本未串接驗證信、忘記密碼寄信或第三方登入。
+
+壓縮檔不含開發時的資料庫與測試帳號。換電腦時，請先停止服務，再備份或搬移整個 `data` 目錄。
+
+## 行情與模型
+
+行情由自己的 Node.js 伺服器向臺灣證券交易所、證券櫃檯買賣中心查詢；不使用模擬價格。取得失敗時顯示沒有行情，不會阻擋文件分析。行情需要網際網路；資料庫與已打包的模型不依賴外部雲端服務。
+
+`public/model/` 內的四個檔案與原專案內容一致：`sgd.json`、`model-core.mjs`、`model-worker.mjs`、`explain.mjs`。模型解釋獨立計算，不更動分類。歷年圖依模型版本及文件類型分組，缺少年份插入空值並斷線。
+
+額外的 `portable-worker.mjs` 只調整模型檔案的載入位置，讓 GitHub Pages 的 repository 子路徑可讀取模型；不修改上述四個原始檔案或分數。
+
+## 專案結構
+
+```text
+server.mjs                Node.js HTTP API、帳號、SQLite 與行情代理
+index.html                GitHub repository 根目錄首頁
+.nojekyll                 直接發布靜態檔案
+GITHUB-上傳說明.md         GitHub Pages 上傳與完整後端說明
+launcher.mjs              偵測重複啟動、選擇連接埠與開啟瀏覽器
+start-web.cmd             獨立開啟網頁版
+start-mobile.cmd          獨立開啟手機版
+start.cmd                 預設開啟網頁版
+public/index.html         舊入口相容，導向網頁版
+public/web/index.html     網頁版 HTML
+public/web/app.js         網頁版程式入口
+public/web/home.js        網頁版公司搜尋首頁
+public/web/shell.js       網頁版側邊欄與桌面導覽
+public/web/styles.css     網頁版專用樣式
+public/mobile/index.html  手機版 HTML
+public/mobile/app.js      手機版程式入口
+public/mobile/views.js    手機版專屬首頁、公司列表與底部導覽
+public/mobile/styles.css  手機版專用樣式
+public/mobile/manifest.webmanifest  手機加入主畫面設定
+public/shared/application.js       共用的文件、會員、分析與紀錄控制流程
+public/shared/styles.css           共用表單、報告元件與列印樣式
+public/documents.js       PDF/TXT 解析與原始模型 Worker 呼叫
+public/paths.js           支援 GitHub Pages repository 子路徑的資源位置
+public/ui.js              介面工具與 SVG 圖示
+public/companies.json     官方公司名單快照
+public/model/             原始 SGD 模型與解釋程式
+public/vendor/pdfjs/      本機 PDF.js 與其授權文件
+test/                     模型、API、資料隔離與 DOM 互動測試
+scripts/                  PDF 元件整理
+data/                     啟動後建立的私有 SQLite 資料庫
+```
+
+修改前端檔案後重新整理瀏覽器即可；修改 `server.mjs` 後請重新啟動服務。
+
+## 開發與驗證
+
+需要執行測試或重新整理 PDF 元件時，再安裝開發依賴：
+
+```powershell
+npm.cmd ci --omit=optional --ignore-scripts
+npm.cmd run vendor
+npm.cmd test
+```
+
+測試會啟動記憶體資料庫，不污染正式資料。包含原始模型精確分數、檔案限制、歷年缺值、帳號登入、密碼雜湊、Cookie、跨來源限制、使用者隔離、原子保存與 DOM 操作流程。DOM 測試不等同實際瀏覽器的視覺截圖驗證。
+
+## 自行部署
+
+使用支援 Node.js 22.13 以上且具持久磁碟的主機即可。可設定 `HOST`、`PORT`、`FINLENS_DB`（資料庫絕對路徑）；以 HTTPS 提供服務時設定 `COOKIE_SECURE=1`。請將 `data` 放在持久磁碟，並定期備份；不要放在公開靜態目錄。
+
+本版本不依賴 Lovable 託管，也不會自動發布或變更原有網站。
+
+## 判讀說明
+
+模型分數大於 0 表示較高風險，其餘為較低風險。特徵貢獻不是舞弊機率。結果只供財報研究參考，不代表已證實的舞弊事實，也不是投資建議。

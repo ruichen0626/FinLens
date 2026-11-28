@@ -1,0 +1,149 @@
+@import url('../shared/styles.css');
+/* Mobile layout applies at every viewport width, independently of the web client. */
+.sidebar{display:none}
+.app-body{margin-left:0;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.topbar{height:68px;padding:0 20px;position:sticky;top:0;z-index:25;background:#ffffffed;backdrop-filter:blur(12px)}
+.breadcrumb{display:none}
+.mobile-brand{display:flex;gap:8px;align-items:center;font-size:1rem;font-weight:700;letter-spacing:.5px}
+.mobile-brand .brand-mark{width:31px;height:31px;border:0;background:var(--navy);border-radius:8px}
+.mobile-brand .brand-mark svg{width:22px;height:22px}
+.top-actions{gap:6px}
+.top-actions .btn{font-size:.73rem;padding:8px 11px;min-height:35px}
+.top-actions .user-name{display:none}
+.main-content{padding:25px 20px 20px}
+.page-heading{font-size:1.7rem}
+.page-subtitle{font-size:.84rem;margin-top:10px}
+.eyebrow{font-size:.68rem}
+.home-intro{display:block;min-height:0;margin-bottom:23px}
+.home-intro .page-heading{font-size:1.8rem}
+.home-intro .report-art{display:none}
+.intro-note{font-size:.7rem;margin-top:13px}
+.search-panel{padding:14px;margin:0 0 27px;border-radius:10px}
+.search-box{padding-left:11px;gap:8px}
+.search-input{font-size:16px;height:38px}
+.search-box .btn{padding:9px 12px;min-height:36px}
+.search-box kbd{display:none}
+.search-filters{gap:5px;margin-top:11px}
+.market-tabs{gap:2px}
+.market-tab{padding:7px 9px;font-size:.73rem}
+.catalogue-count{font-size:.64rem}
+.popular-search{gap:12px;font-size:.67rem;margin-top:10px}
+.popular-search button{font-size:.67rem}
+.home-layout{gap:0}
+.section-top{margin-bottom:15px}
+.section-title{font-size:.93rem}
+.section-top .small{font-size:.68rem}
+.company-grid{gap:11px}
+.company-card{padding:15px 13px;border-radius:9px}
+.company-symbol{width:34px;height:34px;font-size:.9rem;border-radius:8px}
+.market-pill{font-size:.6rem;padding:2px 5px}
+.company-name{gap:7px;margin-top:14px}
+.company-name h3{font-size:.88rem}
+.company-name .mono{font-size:.7rem}
+.company-full{font-size:.62rem;margin-top:5px}
+.company-card-bottom{font-size:.61rem;padding-top:10px;margin-top:18px}
+.company-card-bottom>svg{width:13px}
+.source-note{font-size:.63rem;margin-top:13px}
+.workflow{margin-top:23px;padding:22px 0;gap:20px 12px}
+.workflow-step{gap:9px}
+.step-icon{width:30px;height:30px}
+.step-icon svg{width:16px}
+.workflow-step strong{font-size:.7rem}
+.workflow-step p{font-size:.62rem;line-height:1.8}
+.notice{font-size:.7rem;padding:12px 13px}
+.footer{flex-direction:column;gap:3px;font-size:.62rem;margin-top:25px;padding-top:18px}
+.mobile-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;bottom:0;left:0;right:0;z-index:40;height:calc(69px + env(safe-area-inset-bottom));padding:5px 8px env(safe-area-inset-bottom);background:#fffffff5;border-top:1px solid var(--border);backdrop-filter:blur(12px)}
+.mobile-nav a{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;font-size:.63rem;color:#8b9da7;position:relative}
+.mobile-nav a svg{width:20px;height:20px}
+.mobile-nav a.active{color:var(--teal);font-weight:600}
+.mobile-nav a.active:before{content:'';position:absolute;top:-6px;width:25px;height:3px;border-radius:0 0 5px 5px;background:var(--teal)}
+.heading-row{align-items:flex-start}
+.heading-row>.btn{font-size:.72rem;padding:8px 11px}
+.scan-layout{gap:20px;margin-top:24px}
+.scan-panel{padding:21px 17px;border-radius:10px}
+.form-grid{gap:12px}
+label.field-label{font-size:.76rem}
+.form-control{font-size:16px}
+.upload-zone{min-height:200px;padding:20px 12px}
+.upload-zone strong{font-size:.82rem}
+.scan-confirm{font-size:.76rem}
+.scan-aside{display:block;padding:22px}
+.scan-aside h3{margin-bottom:19px}
+.aside-block{padding-bottom:16px;margin-bottom:16px;font-size:.78rem}
+.company-heading{align-items:flex-start;gap:8px}
+.company-heading .btn{font-size:.7rem;padding:8px 10px;gap:5px}
+.company-heading h1{font-size:1.6rem;gap:9px}
+.company-heading .mono{font-size:1rem}
+.company-heading p{font-size:.68rem;line-height:1.8}
+.quote-panel{padding:17px;margin-top:22px}
+.quote-grid{gap:10px}
+.quote-value{font-size:1.15rem}
+.quote-note{font-size:.63rem}
+.empty-state{padding:40px 15px}
+.empty-state p{font-size:.8rem}
+.records{margin-top:20px}
+.record{padding:17px;align-items:flex-start;flex-wrap:wrap}
+.record-main{gap:10px}
+.record-title{font-size:.8rem}
+.record-meta{font-size:.67rem}
+.record-actions{margin-left:auto}
+.record-actions .btn{font-size:.72rem}
+.history-toolbar{gap:8px}
+.history-toolbar .form-control{max-width:100%;font-size:.8rem}
+.score-result{padding:22px 18px;display:block}
+.score-result>div+div{border-top:1px solid #cde2d9;padding-top:17px;margin-top:17px}
+.score-number{font-size:1.4rem}
+.result-metadata{grid-template-columns:1fr 1fr;gap:17px}
+.result-metadata p{font-size:.72rem}
+.result-actions{gap:9px;margin-bottom:25px}
+.result-actions .btn{font-size:.75rem;padding:9px 12px}
+.features-grid{grid-template-columns:1fr;gap:15px}
+.feature-panel{padding:18px}
+.result-file{font-size:.72rem}
+.profile-form{padding:21px}
+.profile-summary p{font-size:.73rem}
+.modal{padding:23px;max-height:90dvh}
+.modal h2{font-size:1.3rem}
+.modal-backdrop{padding:15px}
+.modal-subtitle{font-size:.78rem}
+.modal .form-control{font-size:16px}
+#toast{bottom:calc(85px + env(safe-area-inset-bottom));font-size:.77rem}
+
+/* The mobile client has its own home and navigation, even when opened on a desktop. */
+body { background: #e6eef2; }
+#app { max-width: 480px; min-height: 100dvh; margin: 0 auto; background: var(--bg); box-shadow: 0 0 50px #183d4c08; }
+.mobile-app { min-height: 100dvh; margin: 0; }
+.mobile-topbar { padding-top: env(safe-area-inset-top); height: calc(68px + env(safe-area-inset-top)); }
+.mobile-brand { display: flex; }
+.mobile-brand .brand-mark { display: grid; place-items: center; color: #68d3b9; flex-shrink: 0; }
+.mobile-brand small { display: block; margin-top: 3px; color: #8098a2; font: 10px Consolas, monospace; letter-spacing: 1px; }
+.top-actions { display: flex; align-items: center; }
+.mobile-content { padding-top: 20px; }
+.mobile-page-label { font-size: .75rem; color: var(--teal); margin-bottom: 18px; letter-spacing: 1px; }
+.mobile-nav { width: min(100%, 480px); left: 50%; right: auto; transform: translateX(-50%); }
+.mobile-hero { background: var(--navy); border-radius: 16px; padding: 25px 22px 23px; position: relative; overflow: hidden; color: white; }
+.mobile-hero-eyebrow { color: #8ad9c6; font-size: .72rem; display: flex; align-items: center; gap: 6px; }
+.mobile-hero h1 { font-size: 1.7rem; line-height: 1.6; letter-spacing: -.6px; margin: 13px 0 8px; position: relative; z-index: 1; }
+.mobile-hero p { font-size: .78rem; line-height: 1.9; color: #afc5ce; position: relative; z-index: 1; max-width: 220px; }
+.mobile-scan-cta { background: #b6eddb; border-color: #b6eddb; color: #145646; margin-top: 20px; font-size: .8rem; min-height: 42px; position: relative; z-index: 1; }
+.mobile-scan-cta:hover { background: #d4f7eb; border-color: #d4f7eb; }
+.mobile-hero-decoration { width: 150px; height: 150px; border: 1px solid #3b6470; border-radius: 50%; display: grid; place-items: center; color: #659b9d; position: absolute; right: -46px; bottom: -14px; transform: rotate(-12deg); opacity: .45; }
+.mobile-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin: 18px 0 29px; }
+.mobile-shortcut { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--border); background: white; padding: 16px 8px; border-radius: 11px; font-size: .76rem; color: #4a6571; }
+.mobile-shortcut svg { width: 21px; height: 21px; color: var(--teal); }
+.mobile-shortcut:hover { border-color: #8bc2b4; background: #f3fbf8; }
+.mobile-market-tabs { margin: 13px 0 23px; }
+.mobile-results-heading { margin-bottom: 13px; }
+.mobile-results-heading #results-note { display: none; }
+.company-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.mobile-company-row { display: flex; align-items: center; gap: 12px; padding: 16px 14px; transform: none; }
+.mobile-company-row:hover { transform: none; }
+.mobile-company-row .company-symbol { flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; }
+.mobile-company-info { min-width: 0; flex: 1; }
+.mobile-company-info h3 { font-size: .87rem; font-weight: 650; }
+.mobile-company-info h3 span { font-size: .74rem; color: var(--muted); font-weight: 400; margin-left: 5px; }
+.mobile-company-info p { font-size: .65rem; color: #8a9da7; margin-top: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mobile-company-end { display: flex; align-items: center; gap: 11px; color: #91a6af; }
+.mobile-disclaimer { margin-top: 24px; }
+.footer { display: block; margin-top: 27px; border-top: 1px solid var(--border); padding-top: 17px; color: #8798a2; font-size: .65rem; line-height: 1.9; }
+@media print { body { background: white; } #app, .app-body { max-width: none; margin: 0; padding: 0; box-shadow: none; } .main-content { max-width: none; padding: 10mm; } }

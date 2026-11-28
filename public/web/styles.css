@@ -1,0 +1,72 @@
+@import url('../shared/styles.css');
+/* Desktop layout; mobile has a separate stylesheet and entry. */
+body { min-width: 980px; }
+.sidebar{position:fixed;inset:0 auto 0 0;z-index:30;width:248px;background:var(--navy);color:#fff;padding:33px 22px 20px;display:flex;flex-direction:column}
+.brand{display:flex;gap:11px;align-items:center}
+.brand-mark{width:40px;height:40px;border:1px solid #438c84;border-radius:11px;color:#63d7be;display:grid;place-items:center}
+.brand-name{font-size:1.25rem;font-weight:750;letter-spacing:1px}
+.brand-name b{color:#65d1b6}
+.brand-sub{font:11px "Consolas",monospace;color:#8ba9b3;letter-spacing:.5px;margin-top:5px}
+.sidebar-label{margin:43px 13px 17px;color:#8aa5af;font-size:.75rem;letter-spacing:1.5px}
+.side-nav{display:grid;gap:7px}
+.nav-link{display:flex;align-items:center;gap:13px;padding:13px 15px;border-radius:7px;color:#adc0c8;font-size:.875rem;min-height:48px}
+.nav-link:hover{background:#ffffff08;color:#fff}
+.nav-link.active{color:#7ae1c4;background:#25564f;box-shadow:inset 3px 0 #60cfb0}
+.nav-link .nav-trailing{margin-left:auto}
+.sidebar-bottom{margin-top:auto;padding-top:35px}
+.sidebar-note{margin:18px 7px;padding:22px 0;border-top:1px solid #34505b;color:#8eaab5;font-size:.77rem;line-height:1.9}
+.sidebar-note svg{color:#6ed1b7;margin-bottom:10px}
+.sidebar-note strong{display:block;color:#d9e6e9;font-weight:500;margin-bottom:6px}
+.version{display:flex;justify-content:space-between;color:#7898a5;font-size:.68rem;margin:10px 7px}
+.device-link{display:flex;align-items:center;gap:11px;margin:0 7px;font-size:.82rem;color:#b8cfd7;padding:10px 0}
+.device-link:hover{color:#fff}
+.app-body{margin-left:248px;min-height:100dvh}
+.topbar{height:76px;border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;justify-content:space-between;background:#fff;gap:15px}
+.breadcrumb{display:flex;align-items:center;gap:12px;font-size:.8rem;color:var(--muted)}
+.breadcrumb strong{font-weight:500;color:var(--ink)}
+.top-actions{display:flex;align-items:center;gap:12px}
+.mobile-brand{display:none}
+.main-content{max-width:1330px;padding:36px 40px 24px;margin:auto}
+.footer{border-top:1px solid var(--border);padding-top:20px;margin-top:34px;display:flex;justify-content:space-between;gap:14px;font-size:.7rem;color:#8798a2;line-height:1.8}
+.home-intro{display:grid;grid-template-columns:1fr 230px;align-items:center;min-height:182px}
+.home-intro .report-art{width:230px;height:170px;justify-self:end;color:var(--teal)}
+.home-intro .page-heading{font-size:2.15rem}
+.intro-note{font-size:.75rem;color:var(--teal);margin-top:15px;display:flex;gap:7px;align-items:center}
+.home-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px}
+.quick-scan{background:linear-gradient(150deg,#edf7f3,#eff5f8);border:1px solid #dbeae5;border-radius:11px;padding:23px 20px;align-self:start}
+.quick-scan-icon{color:var(--teal);background:#fff;border-radius:10px;width:44px;height:44px;display:grid;place-items:center;margin-bottom:16px;box-shadow:0 3px 9px #102d3b05}
+.quick-scan h3{font-size:1.03rem;line-height:1.7}
+.quick-scan>p{font-size:.76rem;color:var(--muted);line-height:1.9;margin:10px 0 17px}
+.quick-scan .btn{margin-top:20px}
+.workflow{display:grid;grid-template-columns:repeat(4,1fr);padding:22px 0;border-top:1px solid var(--border);margin-top:28px;gap:14px}
+.workflow-step{display:flex;gap:11px;align-items:center}
+.step-icon{width:35px;height:35px;border-radius:50%;background:#fff;border:1px solid var(--border);display:grid;place-items:center;color:var(--teal);flex-shrink:0}
+.workflow-step strong{font-size:.76rem;display:block;font-weight:600}
+.workflow-step p{font-size:.68rem;color:var(--muted);margin-top:5px}
+@media(min-width:1500px){.home-layout{grid-template-columns:minmax(0,1fr) 275px}
+.company-card{padding:22px}
+.home-intro{min-height:200px}
+.home-intro .report-art{width:260px;height:195px}}
+@media(max-width:1200px){.sidebar{width:222px;padding-left:18px;padding-right:18px}
+.app-body{margin-left:222px}
+.topbar{padding:0 28px}
+.main-content{padding:30px 28px 23px}
+.home-layout{grid-template-columns:1fr}
+.quick-scan{display:none}
+.scan-layout{grid-template-columns:minmax(0,1fr) 240px}
+.scan-panel{padding:23px}
+.scan-aside{padding:21px}
+.company-card{padding:18px}
+}
+@media(max-width:950px){.scan-layout{grid-template-columns:1fr}
+.scan-aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.scan-aside h3{grid-column:1/-1;margin-bottom:0}
+.aside-block{margin-bottom:0}
+.aside-block:last-child{border:0}
+.home-intro{grid-template-columns:1fr 190px}
+.home-intro .report-art{width:190px}
+.company-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.workflow{grid-template-columns:repeat(2,1fr);gap:20px}}
+.mobile-nav { display: none; }
+.mobile-break { display: none; }
+@media print { body { min-width: 0; } .app-body { margin: 0; padding: 0; } .main-content { max-width: none; padding: 10mm; } }

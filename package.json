@@ -1,0 +1,23 @@
+{
+  "name": "finlens-standalone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "獨立執行的財報透鏡：網頁、手機介面、SGD 掃描與 SQLite 帳號資料庫",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node launcher.mjs",
+    "start:web": "node launcher.mjs --web",
+    "start:mobile": "node launcher.mjs --mobile",
+    "test": "node --test test/*.test.mjs",
+    "vendor": "node scripts/vendor-pdf.mjs"
+  },
+  "dependencies": {
+    "pdfjs-dist": "4.10.38"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

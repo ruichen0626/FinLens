@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "財報透鏡 FinLens 手機版",
+  "short_name": "FinLens",
+  "description": "手機上的 SGD 財報研究工作台",
+  "lang": "zh-Hant",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f9",
+  "theme_color": "#102d3b",
+  "icons": [{ "src": "../icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
