@@ -1,8 +1,8 @@
 # 財報透鏡 FinLens 獨立版
 
-要上傳 GitHub？根目錄已附 `index.html`。請先看 [GITHUB-上傳說明.md](GITHUB-上傳說明.md)，將解壓後的內容直接放進 repository 根目錄。GitHub Pages 可執行畫面、搜尋與瀏覽器內的 SGD 掃描；會員資料庫與行情需要 Node.js 後端。
+要上傳 GitHub？根目錄已附 `index.html`。請先看 [GITHUB-上傳說明.md](GITHUB-上傳說明.md)，將解壓後的內容直接放進 repository 根目錄。GitHub Pages 可執行畫面、搜尋與瀏覽器內的 SGD 掃描；啟用下方的 Supabase 免費方案後，也能使用雲端會員、個人追蹤及分析紀錄。
 
-這是可自行執行的完整專案，不需要 Lovable、Supabase、雲端 API 金鑰或付費服務。網頁版與手機版分開實作，各有自己的 HTML、JavaScript 入口、首頁、導覽與 CSS，不再使用合併畫面或 iframe 預覽。
+這是可自行執行的完整專案，不依賴 Lovable。本機版使用 Node.js 與 SQLite；雲端版可選擇 GitHub Pages 搭配 Supabase Free。網頁版與手機版分開實作，各有自己的 HTML、JavaScript 入口、首頁、導覽與 CSS。
 
 | 版本 | 程式資料夾 | Windows 啟動檔 | 預設網址 |
 | --- | --- | --- | --- |
@@ -132,6 +132,45 @@ npm.cmd test
 測試會啟動記憶體資料庫，不污染正式資料。包含原始模型精確分數、檔案限制、歷年缺值、帳號登入、密碼雜湊、Cookie、跨來源限制、使用者隔離、原子保存與 DOM 操作流程。DOM 測試不等同實際瀏覽器的視覺截圖驗證。
 
 ## 自行部署
+
+### 免費雲端版：GitHub Pages + Supabase
+
+既有網站網址可維持不變，無須建立 Render Web Service。會員驗證使用 Supabase Auth，資料表使用 PostgreSQL，訓練完成的 `sgd.json` 使用 Storage。原始訓練樣本及使用者的財報全文不會上傳。
+
+1. 在 [Supabase Dashboard](https://supabase.com/dashboard) 建立 `FinLens` 專案，選 Free；資料庫密碼自行保存。
+2. 打開 **SQL Editor**，執行 [supabase/schema.sql](supabase/schema.sql)。這會建立個人資料、報告摘要、分析紀錄、追蹤清單、模型版本資料表及模型儲存桶。所有會員資料表都啟用 RLS；模型版本與模型檔可公開讀取，訪客不能修改。
+3. 在 **Authentication → URL Configuration** 設定 Site URL 為 `https://ruichen0626.github.io/FinLens/public/web/`，並把網頁版與手機版網址都加入 Redirect URLs：
+
+   ```text
+   https://ruichen0626.github.io/FinLens/public/web/
+   https://ruichen0626.github.io/FinLens/public/mobile/
+   ```
+
+4. 將專案 **Project URL** 與 **Publishable key**（或舊版 `anon` key）填入 [public/cloud-config.js](public/cloud-config.js) 的 `url`、`publishableKey`。`hosts` 已設定為 `ruichen0626.github.io`；本機 localhost 仍使用原有的 SQLite。網站只接受公開金鑰，不能填入 `secret`、`service_role` 或資料庫密碼。
+5. 在 **Storage → finlens-models** 建立資料夾 `original-sgd-70-30-v1`，上傳 [public/model/sgd.json](public/model/sgd.json)。接著在 SQL Editor 執行 [supabase/register-model.sql](supabase/register-model.sql)，登記原始版本、檔案大小、80,000 個特徵及 SHA-256。
+6. 在 `public/cloud-config.js` 設定模型的公開網址與校驗碼：
+
+   ```js
+   modelUrl: 'https://你的專案.supabase.co/storage/v1/object/public/finlens-models/original-sgd-70-30-v1/sgd.json',
+   modelSha256: 'fc890a46c0dc39e908f876c0e2a4571ad6617561d2b5fcacbed617b8282a5ff5'
+   ```
+
+7. 將更新後的程式推送到 GitHub `main`。待 Pages 發布後，兩版會使用同一個雲端會員資料庫；登入方式為電子郵件與密碼，首次註冊需完成信箱驗證。個人資料中的聯絡電子郵件不會更改登入信箱。
+
+Supabase 的預設驗證信寄送僅供測試，收件人限制為專案團隊成員。開放一般會員註冊前，需要在 Supabase Auth 設定自己的 SMTP 寄信服務；不要為了跳過寄信而關閉信箱驗證。[官方寄信說明](https://supabase.com/docs/guides/auth/auth-smtp)
+
+Free 方案有使用額度，連續一週沒有活動可能暫停；建立專案時確認仍選 Free，避免升級付費項目。[官方方案說明](https://supabase.com/pricing)
+
+也可在本機複製 `.env.example` 為 `.env`，填入設定後執行：
+
+```powershell
+node --env-file=.env scripts/configure-cloud.mjs
+node --env-file=.env scripts/publish-cloud-model.mjs
+```
+
+第一個指令只寫入公開連線資訊；第二個指令會上傳模型並登記版本，需要只保存在本機的管理金鑰。`.env` 不可上傳到 GitHub。若使用 Dashboard 手動上傳與執行 SQL，則不需要這個管理金鑰。
+
+### Node.js 與本機資料庫
 
 使用支援 Node.js 22.13 以上且具持久磁碟的主機即可。可設定 `HOST`、`PORT`、`FINLENS_DB`（資料庫絕對路徑）；以 HTTPS 提供服務時設定 `COOKIE_SECURE=1`。請將 `data` 放在持久磁碟，並定期備份；不要放在公開靜態目錄。
 

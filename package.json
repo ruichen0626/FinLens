@@ -12,12 +12,15 @@
     "start:web": "node launcher.mjs --web",
     "start:mobile": "node launcher.mjs --mobile",
     "test": "node --test test/*.test.mjs",
-    "vendor": "node scripts/vendor-pdf.mjs"
+    "vendor": "node scripts/vendor-pdf.mjs && node scripts/vendor-supabase.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
+    "esbuild": "0.28.2",
     "pdfjs-dist": "4.10.38"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "jsdom": "^26.0.0"
   }
 }

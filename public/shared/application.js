@@ -1,6 +1,7 @@
 import { icon, esc, date, score, disclaimer, button, link, empty, companyCard as defaultCompanyCard } from '../ui.js';
 import { MODEL_VERSION, MAX_BYTES, validateFile, readDocument, hashBytes, analyzeText, trendGroups } from '../documents.js';
 import { assetURL } from '../paths.js';
+import { createCloudBackend, usesCloudBackend } from './cloud-backend.js';
 
 // Shared account, document and model controllers. Each client supplies its own views.
 export function startFinLens({ renderShell, renderHome, renderCompanyCard = defaultCompanyCard, clientName = '網頁版', serviceWorker = '' }) {
@@ -8,6 +9,7 @@ const companyCard = renderCompanyCard;
 const app = document.querySelector('#app');
 const modalRoot = document.querySelector('#modal-root');
 const state = { catalogue: null, user: null, library: { reports: [], watchlist: [] }, libraryError: '', analysis: null, query: '', market: '全部市場', limit: 12, historyQuery: '', historyRisk: 'all', busy: false, backendAvailable: true };
+const cloudBackend = createCloudBackend({ getCompany: code => state.catalogue?.companies.find(company => company.code === code) });
 let draft = newDraft(); let toastTimer; let restoreFocus; let lastRoute = ''; let renderId = 0;
 const sampleText = '以下為操作示範文字，不是任何公司的實際財報。本公司及子公司合併財務報告依照國際財務報導準則編製，包含資產負債表、綜合損益表、權益變動表及現金流量表。營業收入與應收帳款依會計政策認列，存貨按成本與淨變現價值孰低衡量。財務報告使用之重大會計估計與判斷，包含關係人交易、資產減損及收入認列。管理階層持續評估營運風險與內部控制，相關資訊請參閱財務報表附註。';
 
@@ -18,6 +20,7 @@ function route() { return location.hash.slice(1).split('?')[0] || '/'; }
 function navigate(path) { if (route() === path) render(); else location.hash = path; }
 function toast(message) { const el = $('toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 4200); }
 async function api(path, method = 'GET', data) {
+  if (cloudBackend) return cloudBackend.request(path, method, data);
   const response = await fetch(assetURL(`api${path}`), { method, credentials: 'same-origin', ...(data !== undefined ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {}) });
   if (!response.headers.get('Content-Type')?.includes('json')) throw new Error('這是靜態網站，目前沒有會員資料庫服務。請使用完整的 Node.js 伺服器版本註冊、登入與保存紀錄。');
   const result = await response.json();
@@ -210,13 +213,17 @@ function mountModal(html, focusId) {
 }
 function openAuth(mode = 'login', afterLogin) {
   const signup = mode === 'signup';
-  mountModal(`<div class="modal-top"><span class="modal-emblem">${icon('lock', 24)}</span>${button('', 'close', 'btn-ghost btn-icon', 'id="close-modal" aria-label="關閉視窗"')}</div><h2 id="modal-title">${signup ? '建立你的研究帳號' : '登入財報透鏡'}</h2><p class="modal-subtitle">${signup ? '設定帳號與密碼，就能開始累積你的研究。電子郵件可之後在個人資料選填。' : '歡迎回來。使用帳號與密碼，繼續你的財報研究。'}</p><form id="auth-form"><div class="field"><label class="field-label" for="auth-username">帳號</label><input id="auth-username" class="form-control" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_.\\-]{3,40}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="輸入你的帳號">${signup ? '<p class="form-help">3–40 個字元，可用英文、數字、_、.、-。</p>' : ''}</div><div class="field"><label class="field-label" for="auth-password">密碼</label><input id="auth-password" class="form-control" type="password" required minlength="8" maxlength="128" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="至少 8 個字元"></div><div id="auth-error" class="error-box" role="alert"></div>${button(signup ? '建立帳號' : '登入', '', 'btn-primary btn-wide', 'type="submit" id="auth-submit"')}</form><div class="auth-footer">${signup ? '已經有帳號？' : '還沒有帳號？'}<button id="toggle-auth" class="text-btn">${signup ? '前往登入' : '建立帳號'}</button></div><p class="modal-note">${icon('shield', 15)}<span>帳號與摘要存放於本獨立服務。密碼經加鹽雜湊處理；原始財報不保存。</span></p>`, 'auth-username');
+  const subtitle = usesCloudBackend ? (signup ? '使用電子郵件與密碼建立帳號，完成信箱驗證後即可登入。' : '使用電子郵件與密碼，繼續你的財報研究。') : (signup ? '設定帳號與密碼，就能開始累積你的研究。電子郵件可之後在個人資料選填。' : '歡迎回來。使用帳號與密碼，繼續你的財報研究。');
+  const identity = usesCloudBackend ? '<label class="field-label" for="auth-username">登入電子郵件</label><input id="auth-username" class="form-control" type="email" required maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="name@example.com">' : `<label class="field-label" for="auth-username">帳號</label><input id="auth-username" class="form-control" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_.\\-]{3,40}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="輸入你的帳號">${signup ? '<p class="form-help">3–40 個字元，可用英文、數字、_、.、-。</p>' : ''}`;
+  const privacy = usesCloudBackend ? '電子郵件用於登入與驗證。個人研究紀錄僅供你的帳號存取；原始財報不保存。' : '帳號與摘要存放於本獨立服務。密碼經加鹽雜湊處理；原始財報不保存。';
+  mountModal(`<div class="modal-top"><span class="modal-emblem">${icon('lock', 24)}</span>${button('', 'close', 'btn-ghost btn-icon', 'id="close-modal" aria-label="關閉視窗"')}</div><h2 id="modal-title">${signup ? '建立你的研究帳號' : '登入財報透鏡'}</h2><p class="modal-subtitle">${subtitle}</p><form id="auth-form"><div class="field">${identity}</div><div class="field"><label class="field-label" for="auth-password">密碼</label><input id="auth-password" class="form-control" type="password" required minlength="8" maxlength="128" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="至少 8 個字元"></div><div id="auth-error" class="error-box" role="alert"></div><div id="auth-message" class="notice" role="status" hidden></div>${button(signup ? '建立帳號' : '登入', '', 'btn-primary btn-wide', 'type="submit" id="auth-submit"')}</form><div class="auth-footer">${signup ? '已經有帳號？' : '還沒有帳號？'}<button id="toggle-auth" class="text-btn">${signup ? '前往登入' : '建立帳號'}</button></div><p class="modal-note">${icon('shield', 15)}<span>${privacy}</span></p>`, 'auth-username');
   on('toggle-auth', 'click', () => openAuth(signup ? 'login' : 'signup', afterLogin));
   on('auth-form', 'submit', async e => {
     e.preventDefault(); const btn = $('auth-submit'); btn.disabled = true; btn.textContent = '處理中…'; $('auth-error').textContent = '';
     try {
       const result = await api(signup ? '/register' : '/login', 'POST', { username: $('auth-username').value, password: $('auth-password').value });
-      state.user = result.user; await refreshLibrary(); closeModal(); render(); toast(signup ? '帳號已建立，歡迎使用財報透鏡。' : '登入成功，歡迎回來。');
+      if (result.confirmationRequired) { $('auth-message').hidden = false; $('auth-message').textContent = '請至信箱開啟驗證連結，再回來登入。若沒有收到，請檢查垃圾郵件。'; $('auth-password').value = ''; btn.textContent = '請至信箱驗證'; return; }
+      state.backendAvailable = true; state.user = result.user; await refreshLibrary(); closeModal(); render(); toast(signup ? '帳號已建立，歡迎使用財報透鏡。' : '登入成功，歡迎回來。');
       if (afterLogin) await afterLogin();
     } catch (error) { if ($('auth-error')) { $('auth-error').textContent = error.message; btn.disabled = false; btn.textContent = signup ? '建立帳號' : '登入'; } else toast(error.message); }
   });
@@ -266,7 +273,7 @@ function render() {
   else if (path === '/analysis') { content = resultView(); bind = bindResult; }
   if (!content) content = empty('找不到這個頁面', '請返回公司搜尋，繼續你的財報研究。', 'search', link('返回公司搜尋', '#/', 'search', 'btn btn-primary'));
   document.title = `${path === '/' ? '公司搜尋' : path === '/analysis' ? '分析結果' : '財報研究'}｜財報透鏡 FinLens · ${clientName}`;
-  const backendNotice = state.backendAvailable ? '' : '<div class="notice" style="margin-bottom:22px" role="status">此頁目前以靜態網站運作，可搜尋公司、掃描 SGD 模型及匯出摘要。會員、保存紀錄與交易所行情需啟動後端服務。</div>';
+  const backendNotice = state.backendAvailable ? '' : `<div class="notice" style="margin-bottom:22px" role="status">${usesCloudBackend ? '雲端會員服務暫時無法連線，請稍後重試。公司搜尋、財報分析與匯出摘要仍可使用。' : '此頁目前以靜態網站運作，可搜尋公司、掃描 SGD 模型及匯出摘要。會員、保存紀錄與交易所行情需啟動後端服務。'}</div>`;
   app.innerHTML = renderShell({ content: backendNotice + content, active: path, state, nav }); bind?.();
   if (changed) window.scrollTo({ top: 0 });
 }

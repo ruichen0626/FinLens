@@ -52,6 +52,8 @@ ZIP 已排除資料庫、測試帳號、環境變數和 node_modules。後續更
 
 ## GitHub Pages 與完整後端
 
+若要免費啟用雲端會員、追蹤清單、分析紀錄與訓練完成模型的保存，請依 [README 的免費雲端部署步驟](README.md#免費雲端版github-pages--supabase) 連接 Supabase Free。下表是尚未連接 Supabase 時的功能比較。
+
 GitHub Pages 提供靜態檔案，不執行 Node.js 伺服器或 SQLite 帳號資料庫。[GitHub 官方說明](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
 
 | 功能 | 只用 GitHub Pages | 執行附帶的 Node.js 後端 |
