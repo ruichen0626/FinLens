@@ -51,6 +51,7 @@ create table if not exists public.finlens_models (
   created_at timestamptz not null default now()
 );
 create index if not exists finlens_reports_owner on public.finlens_reports(user_id,created_at desc);
+create unique index if not exists finlens_profile_username_unique on public.finlens_profiles(lower(username));
 
 alter table public.finlens_profiles enable row level security;
 alter table public.finlens_reports enable row level security;
@@ -86,9 +87,23 @@ create policy finlens_models_read on public.finlens_models for select to anon,au
 
 create or replace function public.finlens_new_member()
 returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  account_name text;
+  contact_email text;
 begin
+  if split_part(lower(new.email),'@',2) = 'accounts.finlens.invalid' then
+    account_name := lower(btrim(new.raw_user_meta_data->>'finlens_username'));
+    if account_name is null or account_name !~ '^[a-z0-9_.-]{3,40}$'
+       or encode(sha256(convert_to(account_name,'UTF8')),'hex') || '@accounts.finlens.invalid' <> lower(new.email) then
+      raise exception 'Invalid FinLens account identifier.' using errcode = '22023';
+    end if;
+    contact_email := '';
+  else
+    account_name := new.email;
+    contact_email := new.email;
+  end if;
   insert into public.finlens_profiles(id,username,email,name)
-  values(new.id,new.email,new.email,left(split_part(new.email,'@',1),40))
+  values(new.id,account_name,contact_email,left(split_part(account_name,'@',1),40))
   on conflict(id) do nothing;
   return new;
 end;
@@ -96,6 +111,11 @@ $$;
 revoke all on function public.finlens_new_member() from public,anon,authenticated;
 drop trigger if exists finlens_member_created on auth.users;
 create trigger finlens_member_created after insert on auth.users for each row execute function public.finlens_new_member();
+
+create or replace function public.finlens_username_auth_ready()
+returns boolean language sql stable set search_path = '' as $$ select true; $$;
+revoke all on function public.finlens_username_auth_ready() from public;
+grant execute on function public.finlens_username_auth_ready() to anon,authenticated;
 
 -- Both inserts run in one transaction. Ownership always comes from the signed-in user.
 create or replace function public.finlens_save_analysis(p_report jsonb)

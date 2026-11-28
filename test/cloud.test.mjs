@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
-import { createSupabaseBackend, validateCloudConfig } from '../public/shared/cloud-backend.js';
+import { createSupabaseBackend, validateCloudConfig, usernameIdentifier } from '../public/shared/cloud-backend.js';
 import { fetchModelArtifact } from '../public/model/model-artifact.mjs';
 
 const first = '11111111-1111-4111-8111-111111111111';
@@ -12,7 +12,7 @@ let db;
 before(async () => {
   db = new PGlite();
   await db.exec(`create role anon; create role authenticated;
-    create schema auth; create table auth.users(id uuid primary key,email text not null);
+    create schema auth; create table auth.users(id uuid primary key,email text not null,raw_user_meta_data jsonb not null default '{}');
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
     grant usage on schema auth to anon,authenticated;
     create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);`);
@@ -20,6 +20,8 @@ before(async () => {
   await db.exec(schema);
   await db.exec(schema); // A retry must preserve schema and records rather than duplicate policies.
   await db.query('insert into auth.users(id,email) values($1,$2),($3,$4)', [first, 'first@example.test', second, 'second@example.test']);
+  const usernameMigration = await readFile(new URL('../supabase/username-login.sql', import.meta.url), 'utf8');
+  await db.exec(usernameMigration); await db.exec(usernameMigration);
 });
 after(async () => { await db?.close(); });
 
@@ -72,23 +74,68 @@ test('cloud watchlists and trained model records have separate write permissions
   await asUser(null, async () => assert.equal((await db.query('select * from public.finlens_models')).rows.length, 0));
 });
 
-test('cloud signup waits for email confirmation and summary requests exclude raw documents', async () => {
-  let received;
+test('cloud signup and login use account names, leave contact email blank and preserve summary privacy', async () => {
+  let received; let signedUp; let loggedIn;
+  const user = { id: first, username: 'my-account', email: '', name: 'my-account', default_year: 2025 };
+  const query = { select() { return this; }, eq() { return this; }, async single() { return { data: user }; } };
   const client = {
     auth: {
       getSession: async () => ({ data: { session: { user: { id: first } } } }),
-      signUp: async () => ({ data: { session: null, user: { id: first } } })
+      signUp: async credentials => { signedUp = credentials; return { data: { session: { user: { id: first } }, user: { id: first } } }; },
+      signInWithPassword: async credentials => { loggedIn = credentials; return { data: { session: { user: { id: first } }, user: { id: first } } }; }
     },
-    rpc: async (name, payload) => { received = { name, payload }; return { data: first }; }
+    from: () => query,
+    rpc: async (name, payload) => { if (name === 'finlens_username_auth_ready') return { data: true }; received = { name, payload }; return { data: first }; }
   };
-  const backend = createSupabaseBackend({ client, returnURL: () => 'https://ruichen0626.github.io/FinLens/public/web/' });
-  const signup = await backend.request('/register', 'POST', { username: 'first@example.test', password: 'Test-password-123' });
-  assert.equal(signup.user, null); assert.equal(signup.confirmationRequired, true);
+  const backend = createSupabaseBackend({ client, authSettings: async () => ({ mailer_autoconfirm: true }) });
+  const signup = await backend.request('/register', 'POST', { username: ' My-Account ', password: 'Test-password-123' });
+  assert.equal(signup.user.username, 'my-account'); assert.equal(signup.user.email, '');
+  assert.equal(signedUp.email, (await usernameIdentifier('my-account')).identifier);
+  assert.deepEqual(signedUp.options, { data: { finlens_username: 'my-account' } });
+  assert.equal(signedUp.options.emailRedirectTo, undefined);
+  await backend.request('/login', 'POST', { username: 'MY-ACCOUNT', password: 'Test-password-123' });
+  assert.equal(loggedIn.email, signedUp.email);
+  await backend.request('/login', 'POST', { username: 'Existing@example.test', password: 'Test-password-123' });
+  assert.equal(loggedIn.email, 'existing@example.test');
   await backend.request('/reports', 'POST', { ...report, user_id: second, text: 'PRIVATE DOCUMENT', password: 'DO NOT SEND' });
   assert.equal(received.name, 'finlens_save_analysis');
   assert.ok(!JSON.stringify(received.payload).includes('PRIVATE DOCUMENT'));
   assert.ok(!JSON.stringify(received.payload).includes('DO NOT SEND'));
   assert.equal(received.payload.p_report.user_id, undefined);
+});
+
+test('username registration waits for backend setup before creating any authentication record', async () => {
+  let registrations = 0;
+  const client = { rpc: async () => ({ error: { code: 'PGRST202' } }), auth: { signUp: async () => { registrations++; } } };
+  let backend = createSupabaseBackend({ client, authSettings: async () => ({ mailer_autoconfirm: true }) });
+  await assert.rejects(() => backend.request('/register', 'POST', { username: 'sample-user', password: 'Password-123' }), /設定尚未完成/);
+  client.rpc = async () => ({ data: true });
+  backend = createSupabaseBackend({ client, authSettings: async () => ({ mailer_autoconfirm: false }) });
+  await assert.rejects(() => backend.request('/register', 'POST', { username: 'sample-user', password: 'Password-123' }), /設定尚未完成/);
+  assert.equal(registrations, 0);
+});
+
+test('database binds account names to Auth identifiers and treats later email as optional contact data', async () => {
+  const id = '33333333-3333-4333-8333-333333333333';
+  const forged = '44444444-4444-4444-8444-444444444444';
+  const account = await usernameIdentifier('..ACCOUNT_name-01.');
+  assert.match(account.identifier, /^[a-f0-9]{64}@accounts\.finlens\.invalid$/);
+  assert.deepEqual(await usernameIdentifier(' ..ACCOUNT_name-01. '), account);
+  assert.equal((await usernameIdentifier('a'.repeat(40))).identifier.split('@')[0].length, 64);
+  await assert.rejects(() => usernameIdentifier('bad account'));
+  await assert.rejects(() => usernameIdentifier('email@example.test'));
+  await db.query('insert into auth.users(id,email,raw_user_meta_data) values($1,$2,$3::jsonb)', [id, account.identifier, JSON.stringify({ finlens_username: account.username })]);
+  await assert.rejects(() => db.query('insert into auth.users(id,email,raw_user_meta_data) values($1,$2,$3::jsonb)', [forged, account.identifier, JSON.stringify({ finlens_username: 'somebody-else' })]), error => error.code === '22023');
+  await asUser(id, async () => {
+    const profile = (await db.query('select * from public.finlens_profiles')).rows[0];
+    assert.equal(profile.username, account.username); assert.equal(profile.email, '');
+    await db.query('update public.finlens_profiles set email=$1 where id=$2', ['contact@example.test', id]);
+    assert.equal((await db.query('select email from public.finlens_profiles')).rows[0].email, 'contact@example.test');
+    await db.query("update public.finlens_profiles set email='' where id=$1", [id]);
+    assert.equal((await db.query('select email from public.finlens_profiles')).rows[0].email, '');
+  });
+  assert.equal((await db.query('select email from auth.users where id=$1', [id])).rows[0].email, account.identifier);
+  await asUser(null, async () => assert.equal((await db.query('select public.finlens_username_auth_ready() as ready')).rows[0].ready, true));
 });
 
 test('public configuration rejects management credentials and invalid project URLs', () => {

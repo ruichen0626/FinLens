@@ -213,16 +213,15 @@ function mountModal(html, focusId) {
 }
 function openAuth(mode = 'login', afterLogin) {
   const signup = mode === 'signup';
-  const subtitle = usesCloudBackend ? (signup ? '使用電子郵件與密碼建立帳號，完成信箱驗證後即可登入。' : '使用電子郵件與密碼，繼續你的財報研究。') : (signup ? '設定帳號與密碼，就能開始累積你的研究。電子郵件可之後在個人資料選填。' : '歡迎回來。使用帳號與密碼，繼續你的財報研究。');
-  const identity = usesCloudBackend ? '<label class="field-label" for="auth-username">登入電子郵件</label><input id="auth-username" class="form-control" type="email" required maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="name@example.com">' : `<label class="field-label" for="auth-username">帳號</label><input id="auth-username" class="form-control" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_.\\-]{3,40}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="輸入你的帳號">${signup ? '<p class="form-help">3–40 個字元，可用英文、數字、_、.、-。</p>' : ''}`;
-  const privacy = usesCloudBackend ? '電子郵件用於登入與驗證。個人研究紀錄僅供你的帳號存取；原始財報不保存。' : '帳號與摘要存放於本獨立服務。密碼經加鹽雜湊處理；原始財報不保存。';
+  const subtitle = signup ? '設定帳號與密碼，就能開始累積你的研究。電子郵件可之後在個人資料選填。' : '歡迎回來。使用帳號與密碼，繼續你的財報研究。';
+  const identity = `<label class="field-label" for="auth-username">帳號</label><input id="auth-username" class="form-control" type="text" required minlength="3" maxlength="${signup ? 40 : 254}" ${signup ? 'pattern="[A-Za-z0-9_.\\-]{3,40}"' : ''} autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="輸入你的帳號">${signup ? '<p class="form-help">3–40 個字元，可用英文、數字、_、.、-。</p>' : ''}`;
+  const privacy = '個人研究紀錄僅供你的帳號存取。密碼經雜湊保護；原始財報不保存。';
   mountModal(`<div class="modal-top"><span class="modal-emblem">${icon('lock', 24)}</span>${button('', 'close', 'btn-ghost btn-icon', 'id="close-modal" aria-label="關閉視窗"')}</div><h2 id="modal-title">${signup ? '建立你的研究帳號' : '登入財報透鏡'}</h2><p class="modal-subtitle">${subtitle}</p><form id="auth-form"><div class="field">${identity}</div><div class="field"><label class="field-label" for="auth-password">密碼</label><input id="auth-password" class="form-control" type="password" required minlength="8" maxlength="128" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="至少 8 個字元"></div><div id="auth-error" class="error-box" role="alert"></div><div id="auth-message" class="notice" role="status" hidden></div>${button(signup ? '建立帳號' : '登入', '', 'btn-primary btn-wide', 'type="submit" id="auth-submit"')}</form><div class="auth-footer">${signup ? '已經有帳號？' : '還沒有帳號？'}<button id="toggle-auth" class="text-btn">${signup ? '前往登入' : '建立帳號'}</button></div><p class="modal-note">${icon('shield', 15)}<span>${privacy}</span></p>`, 'auth-username');
   on('toggle-auth', 'click', () => openAuth(signup ? 'login' : 'signup', afterLogin));
   on('auth-form', 'submit', async e => {
     e.preventDefault(); const btn = $('auth-submit'); btn.disabled = true; btn.textContent = '處理中…'; $('auth-error').textContent = '';
     try {
       const result = await api(signup ? '/register' : '/login', 'POST', { username: $('auth-username').value, password: $('auth-password').value });
-      if (result.confirmationRequired) { $('auth-message').hidden = false; $('auth-message').textContent = '請至信箱開啟驗證連結，再回來登入。若沒有收到，請檢查垃圾郵件。'; $('auth-password').value = ''; btn.textContent = '請至信箱驗證'; return; }
       state.backendAvailable = true; state.user = result.user; await refreshLibrary(); closeModal(); render(); toast(signup ? '帳號已建立，歡迎使用財報透鏡。' : '登入成功，歡迎回來。');
       if (afterLogin) await afterLogin();
     } catch (error) { if ($('auth-error')) { $('auth-error').textContent = error.message; btn.disabled = false; btn.textContent = signup ? '建立帳號' : '登入'; } else toast(error.message); }

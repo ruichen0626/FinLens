@@ -139,7 +139,7 @@ npm.cmd test
 
 1. 在 [Supabase Dashboard](https://supabase.com/dashboard) 建立 `FinLens` 專案，選 Free；資料庫密碼自行保存。
 2. 打開 **SQL Editor**，執行 [supabase/schema.sql](supabase/schema.sql)。這會建立個人資料、報告摘要、分析紀錄、追蹤清單、模型版本資料表及模型儲存桶。所有會員資料表都啟用 RLS；模型版本與模型檔可公開讀取，訪客不能修改。
-3. 在 **Authentication → URL Configuration** 設定 Site URL 為 `https://ruichen0626.github.io/FinLens/public/web/`，並把網頁版與手機版網址都加入 Redirect URLs：
+3. 在 **Authentication → Sign In / Providers → Email** 關閉 **Confirm email** 並儲存，讓自訂帳號建立後可以直接登入。Email provider 本身保持啟用，供 Supabase Auth 管理密碼與登入工作階段。URL Configuration 可保留既有網址：
 
    ```text
    https://ruichen0626.github.io/FinLens/public/web/
@@ -155,9 +155,11 @@ npm.cmd test
    modelSha256: 'fc890a46c0dc39e908f876c0e2a4571ad6617561d2b5fcacbed617b8282a5ff5'
    ```
 
-7. 將更新後的程式推送到 GitHub `main`。待 Pages 發布後，兩版會使用同一個雲端會員資料庫；登入方式為電子郵件與密碼，首次註冊需完成信箱驗證。個人資料中的聯絡電子郵件不會更改登入信箱。
+7. 將更新後的程式推送到 GitHub `main`。待 Pages 發布後，兩版會使用同一個雲端會員資料庫。註冊只需自訂帳號與密碼；電子郵件在建立帳號後，可於個人資料中選填、修改或清除。
 
-Supabase 的預設驗證信寄送僅供測試，收件人限制為專案團隊成員。開放一般會員註冊前，需要在 Supabase Auth 設定自己的 SMTP 寄信服務；不要為了跳過寄信而關閉信箱驗證。[官方寄信說明](https://supabase.com/docs/guides/auth/auth-smtp)
+已部署舊版本的專案，需先在 SQL Editor 執行 [supabase/username-login.sql](supabase/username-login.sql)，再關閉 **Confirm email**。更新保留現有會員 UUID、報告、追蹤清單與聯絡資料；原有電子郵件帳號也能繼續登入。新的註冊流程不寄信，不需要 SMTP。
+
+雲端帳號使用 3–40 個英文字母、數字、底線、句點或連字號，忽略大小寫。Supabase Auth 內部以帳號名稱的 SHA-256 加上保留網域 `accounts.finlens.invalid` 作為不可投遞的登入識別碼，並繼續使用原生密碼雜湊、存取權杖與更新權杖。這不是使用者的聯絡電子郵件。資料庫會驗證帳號與識別碼的一致性，`finlens_profiles.email` 在新帳號建立時為空字串，後續選填不會修改登入識別碼。
 
 Free 方案有使用額度，連續一週沒有活動可能暫停；建立專案時確認仍選 Free，避免升級付費項目。[官方方案說明](https://supabase.com/pricing)
 

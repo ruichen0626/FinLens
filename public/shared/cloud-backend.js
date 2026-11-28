@@ -2,6 +2,24 @@ import { cloudConfig } from '../cloud-config.js';
 
 // Local Node.js keeps its SQLite service; the deployed GitHub site uses Supabase.
 export const usesCloudBackend = Boolean(cloudConfig.url && cloudConfig.publishableKey && cloudConfig.hosts?.includes(globalThis.location?.hostname));
+const usernamePattern = /^[a-z0-9_.-]{3,40}$/;
+const internalDomain = 'accounts.finlens.invalid';
+
+// Supabase Auth retains password hashing and sessions. This reserved identifier
+// represents an account name; it is never a contact address or a mail recipient.
+export async function usernameIdentifier(value) {
+  const username = String(value || '').trim().toLowerCase();
+  if (!usernamePattern.test(username)) throw new Error('帳號需為 3–40 個字元，可使用英文、數字、底線、句點與連字號。');
+  const bytes = new TextEncoder().encode(username);
+  const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  return { username, identifier: `${hash}@${internalDomain}` };
+}
+
+async function projectAuthSettings() {
+  const response = await fetch(`${cloudConfig.url}/auth/v1/settings`, { headers: { apikey: cloudConfig.publishableKey } });
+  if (!response.ok) throw new Error('會員服務暫時無法連線，請稍後再試。');
+  return response.json();
+}
 
 export function validateCloudConfig(config) {
   const url = new URL(config.url);
@@ -19,16 +37,17 @@ export function validateCloudConfig(config) {
 function resultOf(result) {
   if (result.error) {
     const code = result.error.code;
-    if (code === 'invalid_credentials') throw new Error('電子郵件或密碼不正確。');
-    if (code === 'email_not_confirmed') throw new Error('請先完成電子郵件驗證，再登入。');
-    if (code === 'over_email_send_rate_limit') throw new Error('驗證信寄送次數已達上限，請稍後再試。');
+    if (code === 'invalid_credentials') throw new Error('帳號或密碼不正確。');
+    if (code === 'email_not_confirmed') throw new Error('帳號尚未啟用，請聯絡網站管理者。');
+    if (['user_already_exists', 'email_exists'].includes(code)) throw new Error('這個帳號已被使用，請換一個帳號或直接登入。');
+    if (code === 'over_email_send_rate_limit') throw new Error('帳號註冊設定尚未完成，請聯絡網站管理者。');
     throw new Error(result.error.message || '雲端服務暫時無法連線，請稍後重試。');
   }
   return result.data;
 }
 
 // The client can request operations; PostgreSQL RLS and the save RPC enforce ownership.
-export function createSupabaseBackend({ client, getCompany = () => undefined, returnURL = () => `${location.origin}${location.pathname}` }) {
+export function createSupabaseBackend({ client, getCompany = () => undefined, authSettings = projectAuthSettings }) {
   async function sessionUser(required = false) {
     const session = resultOf(await client.auth.getSession())?.session;
     if (!session?.user && required) throw new Error('請先登入，再保存或查看個人資料。');
@@ -44,13 +63,22 @@ export function createSupabaseBackend({ client, getCompany = () => undefined, re
     async request(path, method = 'GET', body = {}) {
       if (path === '/session') return { user: await profile(await sessionUser()) };
       if ((path === '/register' || path === '/login') && method === 'POST') {
-        const email = String(body.username || '').trim().toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('請填寫有效的電子郵件。');
-        const credentials = { email, password: body.password };
+        const login = String(body.username || '').trim().toLowerCase();
+        if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 128) throw new Error('密碼需為 8–128 個字元。');
+        // Existing email-based accounts keep their UUIDs and can still sign in.
+        const legacyLogin = path === '/login' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login);
+        const account = legacyLogin ? { identifier: login } : await usernameIdentifier(login);
+        const credentials = { email: account.identifier, password: body.password };
+        if (path === '/register') {
+          const ready = await client.rpc('finlens_username_auth_ready');
+          if (ready.error || ready.data !== true) throw new Error('帳號註冊設定尚未完成，請稍後再試。');
+          const settings = await authSettings();
+          if (settings.mailer_autoconfirm !== true) throw new Error('帳號註冊設定尚未完成，請稍後再試。');
+        }
         const data = resultOf(await (path === '/register'
-          ? client.auth.signUp({ ...credentials, options: { emailRedirectTo: returnURL() } })
+          ? client.auth.signUp({ ...credentials, options: { data: { finlens_username: account.username } } })
           : client.auth.signInWithPassword(credentials)));
-        if (!data.session) return { user: null, confirmationRequired: true };
+        if (!data.session) throw new Error('帳號尚未啟用，請聯絡網站管理者。');
         return { user: await profile(data.user) };
       }
       if (path === '/logout' && method === 'POST') { resultOf(await client.auth.signOut({ scope: 'local' })); return { ok: true }; }
