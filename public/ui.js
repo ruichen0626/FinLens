@@ -1,4 +1,5 @@
 const paths = {
+  back: '<path d="M19 12H5m7-7-7 7 7 7"/>',
   news: '<path d="M5 3h15v18H5a3 3 0 0 1-3-3V8h3m0-5v15a3 3 0 0 1-3 3M9 7h7M9 11h7m-7 4h7m-7 4h4"/>',
   scan: '<path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4M8 15v-4m4 4V8m4 7v-5"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',

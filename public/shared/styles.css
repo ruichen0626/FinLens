@@ -116,6 +116,9 @@ label.field-label{display:block;font-size:.8rem;font-weight:500;margin-bottom:9p
 .suggestion span{font-size:.73rem;color:var(--muted)}
 .selected-company{display:flex;align-items:center;justify-content:space-between;background:var(--teal-light);padding:12px 14px;border:1px solid #d6eade;border-radius:7px;font-size:.85rem;color:var(--teal)}
 .back-link{font-size:.78rem;color:var(--muted);display:inline-flex;align-items:center;gap:5px;margin-bottom:21px}
+.result-navigation{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.result-navigation .back-link{margin:0;line-height:1.8}
+.result-back{min-height:44px;min-width:88px}
 .company-heading{display:flex;justify-content:space-between;align-items:center;gap:20px}
 .company-heading h1{display:flex;gap:13px;align-items:baseline;flex-wrap:wrap}
 .company-heading .mono{font-size:1.3rem;font-weight:400;color:var(--muted)}

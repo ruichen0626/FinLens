@@ -91,6 +91,10 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
     assert.equal($('#modal-root').children.length, 0);
     submit('#scan-form'); await until(() => $('#save-analysis'), 'real worker result');
     assert.match($('.score-number').textContent, /-0\.8462456444298838/); assert.match($('.score-label').textContent, /較低風險/);
+    $('#result-back').click(); await until(() => $('#scan-form'), 'return to financial analysis');
+    assert.equal($('#report-year').value, '2025');
+    assert.equal($('#report-text').value, '本公司及子公司合併財務報告，營業收入、應收帳款及現金流量。');
+    await go('/analysis'); await until(() => $('#save-analysis'), 'retained analysis result');
     $('#save-analysis').click(); assert.ok($('#auth-form')); $('#toggle-auth').click();
     assert.equal($('#auth-email'), null); assert.equal($('#auth-name'), null);
     input('#auth-username', 'ui-researcher'); input('#auth-password', 'Secure-ui-password-123'); submit('#auth-form');
@@ -100,6 +104,7 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
     assert.equal(db.prepare('SELECT email FROM users').get().email, '');
     await go('/history'); assert.match($('#records-list').textContent, /台積電/); $('[data-open-report]').click();
     await until(() => $('#reload-document'), 'saved summary reopening'); assert.equal($('#original-text'), null);
+    $('#result-back').click(); await until(() => $('#records-list'), 'return to analysis history');
     await go('/profile'); assert.equal($('#profile-email').required, false); input('#profile-name', '新的研究者'); input('#profile-year', '2024'); input('#profile-email', 'later@example.com'); submit('#profile-form');
     await until(() => $('.profile-summary strong')?.textContent === '新的研究者', 'saved profile');
     assert.equal(db.prepare('SELECT email FROM users').get().email, 'later@example.com');
