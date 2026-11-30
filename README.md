@@ -74,9 +74,13 @@ node server.mjs
 
 壓縮檔不含開發時的資料庫與測試帳號。換電腦時，請先停止服務，再備份或搬移整個 `data` 目錄。
 
-## 行情與模型
+## 財經新聞與模型
 
-行情由自己的 Node.js 伺服器向臺灣證券交易所、證券櫃檯買賣中心查詢；不使用模擬價格。取得失敗時顯示沒有行情，不會阻擋文件分析。行情需要網際網路；資料庫與已打包的模型不依賴外部雲端服務。
+公司研究頁顯示中央通訊社的近期財經新聞，包含標題、來源、發布時間與原文連結，優先顯示公司相關報導。網站不再提供股價行情區塊。新聞只引用官方 RSS 的標題與連結，不保存新聞全文或圖片；原文在來源網站閱讀。[中央通訊社 RSS 與使用規範](https://www.cna.com.tw/about/rss.aspx)
+
+`.github/workflows/pages.yml` 在程式更新、手動執行及每半小時排程時擷取 RSS，並發布到原本的 GitHub Pages 網址。新聞資料於部署時產生，頁面會顯示實際擷取時間及文章發布時間。若來源暫時不可用，保留先前快照與時間標示；新聞失敗不影響財報分析。GitHub 的排程可能延後，長期無活動時也可能停用，可在 Actions 手動重新執行。
+
+本機更新新聞可執行 `npm.cmd run news`；`npm.cmd` 開發依賴安裝完成後也能執行 `node scripts/build-pages.mjs`，產生只包含首頁與公開資源的 `_site/`。本機資料庫與已打包的模型仍可獨立執行。
 
 `public/model/` 內的四個檔案與原專案內容一致：`sgd.json`、`model-core.mjs`、`model-worker.mjs`、`explain.mjs`。模型解釋獨立計算，不更動分類。歷年圖依模型版本及文件類型分組，缺少年份插入空值並斷線。
 
@@ -85,7 +89,7 @@ node server.mjs
 ## 專案結構
 
 ```text
-server.mjs                Node.js HTTP API、帳號、SQLite 與行情代理
+server.mjs                Node.js HTTP API、帳號與 SQLite
 index.html                GitHub repository 根目錄首頁
 .nojekyll                 直接發布靜態檔案
 GITHUB-上傳說明.md         GitHub Pages 上傳與完整後端說明
@@ -110,10 +114,13 @@ public/documents.js       PDF/TXT 解析與原始模型 Worker 呼叫
 public/paths.js           支援 GitHub Pages repository 子路徑的資源位置
 public/ui.js              介面工具與 SVG 圖示
 public/companies.json     官方公司名單快照
+public/news.js            新聞讀取、公司相關性及日期檢查
+public/finance-news.json  中央通訊社 RSS 新聞快照
 public/model/             原始 SGD 模型與解釋程式
 public/vendor/pdfjs/      本機 PDF.js 與其授權文件
 test/                     模型、API、資料隔離與 DOM 互動測試
 scripts/                  PDF 元件整理
+.github/workflows/pages.yml  新聞更新與 GitHub Pages 發布
 data/                     啟動後建立的私有 SQLite 資料庫
 ```
 

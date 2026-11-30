@@ -82,11 +82,6 @@ export function createSupabaseBackend({ client, getCompany = () => undefined, au
         return { user: await profile(data.user) };
       }
       if (path === '/logout' && method === 'POST') { resultOf(await client.auth.signOut({ scope: 'local' })); return { ok: true }; }
-      if (path.startsWith('/quote?')) {
-        const code = new URLSearchParams(path.split('?')[1]).get('code');
-        const listed = getCompany(code)?.market === '上市';
-        return { available: false, reason: '目前未啟用交易所行情代理，可繼續進行財報分析。', source: listed ? '臺灣證券交易所' : '證券櫃檯買賣中心', url: listed ? 'https://www.twse.com.tw/' : 'https://www.tpex.org.tw/', updatedAt: new Date().toISOString() };
-      }
       const user = await sessionUser(true);
       if (path === '/library' && method === 'GET') {
         const [reports, watchlist] = await Promise.all([

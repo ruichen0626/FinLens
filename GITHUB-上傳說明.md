@@ -37,10 +37,10 @@ ZIP 已排除資料庫、測試帳號、環境變數和 node_modules。後續更
 
 在 repository 選擇 **Settings → Pages**：
 
-- Source 選 **Deploy from a branch**。
-- Branch 選你上傳的分支，例如 **main**。
-- Folder 選 **/(root)**。
-- 按 **Save**，等待 GitHub 顯示完成的網站網址。
+- Source 選 **GitHub Actions**。
+- 確認 `.github/workflows/pages.yml` 已上傳到 `main`。
+- 到 **Actions → Publish FinLens and refresh finance news** 確認部署成功；也可按 **Run workflow** 手動發布。
+- 工作流程會每半小時更新新聞並重新發布，網站網址維持不變。
 
 例如首頁是 `https://你的帳號.github.io/你的repository/`：
 
@@ -64,7 +64,7 @@ GitHub Pages 提供靜態檔案，不執行 Node.js 伺服器或 SQLite 帳號�
 | 匯出 PDF / JSON 摘要 | 可使用 | 可使用 |
 | 帳號密碼註冊、登入與個人資料 | 需要後端 | 可使用 |
 | 保存、追蹤與跨次研究紀錄 | 需要後端 | 可使用 |
-| 交易所行情代理 | 需要後端 | 可使用，需連接交易所 |
+| 近期財經新聞 | 可使用，由 Actions 定期更新 | 可使用，本機可執行 `npm run news` 更新 |
 
 靜態版本會顯示後端未啟動的提示，不會模擬登入或保存成功。
 

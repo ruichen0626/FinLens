@@ -114,13 +114,19 @@ label.field-label{display:block;font-size:.8rem;font-weight:500;margin-bottom:9p
 .company-heading h1{display:flex;gap:13px;align-items:baseline;flex-wrap:wrap}
 .company-heading .mono{font-size:1.3rem;font-weight:400;color:var(--muted)}
 .company-heading p{font-size:.78rem;color:var(--muted);margin-top:6px}
-.quote-panel{margin-top:28px;padding:21px 24px}
-.quote-header{display:flex;justify-content:space-between;align-items:center;font-size:.82rem}
-.quote-grid{display:grid;grid-template-columns:repeat(4,1fr);padding:15px 0 18px;gap:14px}
-.quote-grid label{font-size:.73rem;color:var(--muted)}
-.quote-value{font-family:Consolas,monospace;font-size:1.5rem;font-weight:500;margin-top:8px}
-.quote-note{color:var(--muted);font-size:.68rem;line-height:1.8;border-top:1px solid var(--border);padding-top:12px}
-.quote-note a{text-decoration:underline}
+.news-panel{margin-top:28px;padding:21px 24px;min-width:0}
+.news-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.news-header .btn{min-width:44px;min-height:44px;flex-shrink:0}
+.news-caption{font-size:.76rem;color:var(--muted);line-height:1.7;margin-top:6px}
+.news-item{padding:17px 0;border-bottom:1px solid var(--border)}
+.news-item:last-child{border-bottom:0}
+.news-title{display:block;font-size:.92rem;font-weight:550;line-height:1.8;overflow-wrap:anywhere}
+.news-title:hover{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.news-meta{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-top:9px;font-size:.74rem;color:var(--muted);line-height:1.7}
+.news-related{color:var(--teal);background:var(--teal-light);border-radius:4px;padding:2px 7px;font-size:.7rem}
+.news-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;font-size:.72rem;line-height:1.8;color:var(--muted);padding-top:13px;border-top:1px solid var(--border)}
+.news-footer a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.news-message{font-size:.84rem;line-height:1.9;color:var(--muted);padding:18px 0}
 .company-history{margin-top:35px}
 .empty-state{text-align:center;padding:52px 22px}
 .empty-icon{margin:0 auto 19px;width:66px;height:66px;background:#edf3f5;border:1px solid #e2eaee;border-radius:18px;display:grid;place-items:center;color:#8ba2ad}

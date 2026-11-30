@@ -38,7 +38,7 @@ test('root index.html and all linked assets resolve beneath an arbitrary GitHub 
       assert.equal((await fetch(asset)).status, 200, asset.href);
     }
   }
-  for (const file of ['public/companies.json', 'public/model/sgd.json', 'public/model/portable-worker.mjs', 'public/model/model-worker.mjs', 'public/vendor/pdfjs/build/pdf.mjs', 'public/vendor/pdfjs/build/pdf.worker.mjs']) {
+  for (const file of ['public/companies.json', 'public/news.js', 'public/finance-news.json', 'public/model/sgd.json', 'public/model/portable-worker.mjs', 'public/model/model-worker.mjs', 'public/vendor/pdfjs/build/pdf.mjs', 'public/vendor/pdfjs/build/pdf.worker.mjs']) {
     assert.equal((await fetch(base + file)).status, 200, file);
   }
 });
@@ -48,7 +48,14 @@ for (const client of ['web', 'mobile']) test(`Pages ${client}: loads without an 
   const descriptors = new Map(); const nativeFetch = globalThis.fetch; const workers = new Set();
   const globals = {
     window: dom.window, document: dom.window.document, navigator: dom.window.navigator, location: dom.window.location,
-    fetch: (input, init) => nativeFetch(new URL(input, base), init),
+    fetch: (input, init) => {
+      const url = new URL(input, base);
+      if (url.pathname === `${prefix}public/finance-news.json`) {
+        const timestamp = new Date().toISOString();
+        return Promise.resolve(new Response(JSON.stringify({ version: 1, updatedAt: timestamp, items: [{ title: '台積電財經新聞靜態網站測試', url: 'https://www.cna.com.tw/news/afe/202611300001.aspx', publishedAt: timestamp }] }), { headers: { 'Content-Type': 'application/json' } }));
+      }
+      return nativeFetch(url, init);
+    },
     Worker: class {
       constructor(url) {
         assert.equal(String(url), `${base}public/model/portable-worker.mjs`);
@@ -78,6 +85,12 @@ for (const client of ['web', 'mobile']) test(`Pages ${client}: loads without an 
     $('#save-analysis').click(); $('#toggle-auth').click(); input('#auth-username', 'pages-user'); input('#auth-password', 'Password-1234');
     $('#auth-form').dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
     await until(() => $('#auth-error')?.textContent); assert.match($('#auth-error').textContent, /靜態網站.*會員資料庫/);
+    $('#close-modal').click(); dom.window.location.hash = '/company/2330';
+    await until(() => $('.news-title'));
+    assert.equal($('.quote-panel'), null);
+    assert.match($('.news-title').textContent, /台積電財經新聞靜態網站測試/);
+    assert.equal($('.news-title').href, 'https://www.cna.com.tw/news/afe/202611300001.aspx');
+    assert.match($('.news-meta').textContent, /中央通訊社/);
   } finally {
     application?.dispose(); for (const worker of workers) await worker.terminate(); dom.window.close();
     for (const [key, descriptor] of descriptors) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key]; }

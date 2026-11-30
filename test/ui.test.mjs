@@ -11,10 +11,17 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
   const dom = new JSDOM('<div id="app"></div><div id="modal-root"></div><div id="toast"></div>', { url: `${base}/${client}/`, pretendToBeVisual: true });
   const oldDescriptors = new Map(); let cookie = '';
   const nativeFetch = globalThis.fetch;
+  let failNews = false; let newsRequests = 0;
   const workers = new Set();
   const globals = { window: dom.window, document: dom.window.document, navigator: dom.window.navigator, location: dom.window.location,
     ResizeObserver: class { observe() {} disconnect() {} },
     fetch: async (input, init = {}) => {
+      if (new URL(input, base).pathname === '/finance-news.json') {
+        newsRequests++;
+        if (failNews) return new Response('', { status: 503 });
+        const timestamp = new Date().toISOString();
+        return new Response(JSON.stringify({ version: 1, updatedAt: timestamp, items: [{ title: '台積電財經新聞測試 <img src=x onerror=alert(1)>', url: 'https://www.cna.com.tw/news/afe/202611300001.aspx', publishedAt: timestamp }] }), { headers: { 'Content-Type': 'application/json' } });
+      }
       const response = await nativeFetch(new URL(input, base), { ...init, headers: { ...init.headers, ...(cookie ? { Cookie: cookie } : {}) } });
       const next = response.headers.get('set-cookie'); if (next) cookie = next.split(';')[0]; return response;
     },
@@ -81,6 +88,20 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
     await go('/history'); assert.equal($('[data-open-report]'), null);
     assert.equal(dom.window.location.pathname, `/${client}/`);
     assert.equal(dom.window.document.querySelectorAll('iframe').length, 0);
+    await go('/company/2330'); await until(() => $('.news-title'), 'finance news');
+    assert.equal($('.quote-panel'), null); assert.equal($('#quote-values'), null);
+    assert.match($('.news-title').textContent, /台積電財經新聞測試/);
+    assert.equal($('.news-title').target, '_blank');
+    assert.equal($('.news-title').href, 'https://www.cna.com.tw/news/afe/202611300001.aspx');
+    assert.equal($('#news-list img'), null);
+    assert.match($('.news-meta').textContent, /中央通訊社/); assert.ok($('.news-meta time').dateTime);
+    $('[data-input-mode="text"]').click(); input('#report-text', '新聞更新時保留的財報文字');
+    await until(() => $('#refresh-news')?.disabled === false, 'news ready');
+    const beforeRefresh = newsRequests; failNews = true; $('#refresh-news').click();
+    await until(() => $('#news-list').textContent.includes('新聞暫時無法載入'), 'news failure message');
+    assert.equal(newsRequests, beforeRefresh + 1);
+    assert.equal($('#report-text').value, '新聞更新時保留的財報文字');
+    assert.ok($('#run-scan')); assert.equal($('#refresh-news').disabled, false);
   } finally {
     application?.dispose();
     for (const worker of workers) await worker.terminate();

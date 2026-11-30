@@ -145,29 +145,6 @@ export async function createApplication({ databasePath = resolve(ROOT, 'data', '
       res.setHeader('Set-Cookie', `finlens_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${process.env.COOKIE_SECURE === '1' || req.socket.encrypted ? '; Secure' : ''}`);
       return send(res, 200, { ok: true });
     }
-    if (path === '/api/quote' && req.method === 'GET') {
-      const company = companies.get(url.searchParams.get('code')); check(company, '找不到這間公司。', 404);
-      const listed = company.market === '上市';
-      const source = listed ? '臺灣證券交易所' : '證券櫃檯買賣中心';
-      const sourceUrl = listed ? `https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=json&stockNo=${company.code}` : 'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes';
-      const base = { source, url: sourceUrl, updatedAt: new Date().toISOString() };
-      try {
-        const response = await fetch(sourceUrl, { headers: { 'Accept': 'application/json', 'User-Agent': 'FinLens standalone financial research' }, signal: AbortSignal.timeout(8000) });
-        check(response.ok, '行情來源暫時無法連線。'); const data = await response.json();
-        let tradingDate, open, high, low, close;
-        if (listed) {
-          const row = data.data?.at(-1); check(data.stat === 'OK' && row, '交易所尚未提供最近行情。');
-          const [y, m, d] = String(row[0]).split('/'); tradingDate = `${Number(y) + 1911}-${m}-${d}`;
-          [open, high, low, close] = row.slice(3, 7);
-        } else {
-          const row = Array.isArray(data) && data.find(r => r.SecuritiesCompanyCode === company.code); check(row, '櫃買中心尚未提供這間公司的行情。');
-          const d = String(row.Date); tradingDate = d.includes('/') ? d.split('/').map((p, i) => i === 0 ? String(Number(p) + 1911) : p).join('-') : `${Number(d.slice(0, 3)) + 1911}-${d.slice(3, 5)}-${d.slice(5, 7)}`;
-          ({ Open: open, High: high, Low: low, Close: close } = row);
-        }
-        check([open, high, low, close].every(v => v && Number.isFinite(Number(String(v).replaceAll(',', '')))), '行情來源沒有完整價格。');
-        return send(res, 200, { ...base, available: true, tradingDate, open, high, low, close });
-      } catch { return send(res, 200, { ...base, available: false, reason: '目前無法取得交易所行情，可繼續進行財報分析。' }); }
-    }
     const user = currentUser(req);
     if (path === '/api/library' && req.method === 'GET') {
       const reports = db.prepare('SELECT * FROM reports WHERE user_id=? ORDER BY rowid DESC').all(user.id).map(report => ({
