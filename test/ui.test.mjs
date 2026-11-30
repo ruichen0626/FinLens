@@ -12,10 +12,15 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
   const oldDescriptors = new Map(); let cookie = '';
   const nativeFetch = globalThis.fetch;
   let failNews = false; let newsRequests = 0;
+  let mopsRequest;
   const workers = new Set();
   const globals = { window: dom.window, document: dom.window.document, navigator: dom.window.navigator, location: dom.window.location,
     ResizeObserver: class { observe() {} disconnect() {} },
     fetch: async (input, init = {}) => {
+      if (new URL(input, base).pathname === '/api/mops-report') {
+        mopsRequest = new URL(input, base);
+        return Response.json({ error: '尚未找到所選年度財報', code: 'REPORT_NOT_FOUND' }, { status: 404 });
+      }
       if (new URL(input, base).pathname === '/finance-news.json') {
         newsRequests++;
         if (failNews) return new Response('', { status: 503 });
@@ -58,6 +63,14 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
     assert.equal(Boolean($('.mobile-hero')), client === 'mobile');
     input('#company-search', '2330'); assert.equal(dom.window.document.querySelectorAll('.company-card').length, 1); assert.match($('#company-results').textContent, /台積電/);
     await go('/upload'); input('#scan-company', '2330'); $('[data-select-company="2330"]').click();
+    assert.equal($('#report-year').tagName, 'SELECT');
+    assert.ok($('[data-input-mode="mops"].active')); assert.equal($('#run-scan').textContent, '取得財報並分析');
+    input('#report-year', '2024', 'change'); input('#report-kind', 'q4', 'change');
+    assert.equal(new URL($('#mops-source-link').href).searchParams.get('year'), '113');
+    submit('#scan-form'); await until(() => $('#scan-error')?.textContent.includes('尚未找到'), 'missing MOPS report');
+    assert.equal(mopsRequest.searchParams.get('year'), '2024'); assert.equal(mopsRequest.searchParams.get('type'), 'q4');
+    assert.equal($('#report-year').value, '2024'); assert.equal($('#scan-fields').disabled, false);
+    input('#report-year', '2025', 'change'); input('#report-kind', 'annual', 'change');
     $('[data-input-mode="text"]').click(); input('#report-text', '本公司及子公司合併財務報告，營業收入、應收帳款及現金流量。');
     assert.equal($('.scan-aside'), null);
     const modelInfoButton = $('#show-model-info');

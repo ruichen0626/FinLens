@@ -1,0 +1,4 @@
+project_id = "finlens"
+
+[functions.mops-report]
+verify_jwt = false

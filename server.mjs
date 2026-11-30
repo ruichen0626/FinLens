@@ -5,12 +5,14 @@ import { promisify } from 'node:util';
 import { readFile, mkdir, stat } from 'node:fs/promises';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createMopsHandler } from './supabase/functions/_shared/mops.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = resolve(ROOT, 'public');
 const catalogue = JSON.parse(await readFile(resolve(PUBLIC, 'companies.json'), 'utf8'));
 const companies = new Map(catalogue.companies.map(company => [company.code, company]));
 const MODEL_VERSION = 'original-sgd-70-30-v1';
+const mopsHandler = createMopsHandler();
 const scrypt = promisify(deriveKey);
 const digest = value => createHash('sha256').update(value).digest('hex');
 const DAYS = 7 * 24 * 60 * 60;
@@ -120,6 +122,11 @@ export async function createApplication({ databasePath = resolve(ROOT, 'data', '
     }
     if (path === '/api/health' && req.method === 'GET') return send(res, 200, { ok: true, app: 'finlens-standalone', instanceId: applicationIdentity(databasePath), database: 'sqlite', modelVersion: MODEL_VERSION, companyCount: companies.size });
     if (path === '/api/session' && req.method === 'GET') return send(res, 200, { user: currentUser(req, false) });
+    if (path === '/api/mops-report' && req.method === 'GET') {
+      const response = await mopsHandler(new Request(url, { headers: req.headers }));
+      res.writeHead(response.status, Object.fromEntries(response.headers));
+      return res.end(Buffer.from(await response.arrayBuffer()));
+    }
     if (path === '/api/register' && req.method === 'POST') {
       rateLimit(req);
       const body = await readJSON(req); const username = cleanString(body.username, 100).toLowerCase(); const name = username;

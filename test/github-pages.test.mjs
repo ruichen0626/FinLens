@@ -38,7 +38,7 @@ test('root index.html and all linked assets resolve beneath an arbitrary GitHub 
       assert.equal((await fetch(asset)).status, 200, asset.href);
     }
   }
-  for (const file of ['public/companies.json', 'public/news.js', 'public/finance-news.json', 'public/model/sgd.json', 'public/model/portable-worker.mjs', 'public/model/model-worker.mjs', 'public/vendor/pdfjs/build/pdf.mjs', 'public/vendor/pdfjs/build/pdf.worker.mjs']) {
+  for (const file of ['public/companies.json', 'public/news.js', 'public/mops.js', 'public/finance-news.json', 'public/model/sgd.json', 'public/model/portable-worker.mjs', 'public/model/model-worker.mjs', 'public/vendor/pdfjs/build/pdf.mjs', 'public/vendor/pdfjs/build/pdf.worker.mjs']) {
     assert.equal((await fetch(base + file)).status, 200, file);
   }
 });

@@ -62,6 +62,12 @@
 .scan-layout{margin-top:24px}
 .scan-panel{padding:21px 17px;border-radius:10px}
 .form-grid{gap:12px}
+.mode-tabs{gap:14px}
+.mode-tab{gap:5px;font-size:.76rem;white-space:nowrap;min-height:44px}
+.mops-source{padding:17px;gap:12px}
+.mops-source .upload-icon{width:40px;height:40px}
+.mops-source h3{font-size:.85rem}
+.mops-source p{font-size:.78rem}
 label.field-label{font-size:.76rem}
 .form-control{font-size:16px}
 .upload-zone{min-height:200px;padding:20px 12px}

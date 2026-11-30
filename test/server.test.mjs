@@ -16,6 +16,13 @@ async function request(path, { method = 'GET', body, cookie, origin } = {}) {
 }
 const report = { company_code: '2330', report_year: 2025, filename: '真實流程測試.txt', document_hash: 'a'.repeat(64), document_type: 'annual', model_version: 'original-sgd-70-30-v1', decision_score: -0.8462456444298838, classification: 'lower', characters: 200, analyzed_at: '2026-11-26T03:00:00.000Z', duration_ms: 32, features: [{ term: '公司', contribution: -.2, weight: -.4, tfidf: .5 }], matched_features: 80 };
 
+test('local MOPS report routing works independently of member login and validates requests', async () => {
+  const health = await request('/api/mops-report?action=health');
+  assert.equal(health.status, 200); assert.equal(health.data.service, 'finlens-mops-report');
+  const invalid = await request('/api/mops-report?company=2330&year=114&type=annual');
+  assert.equal(invalid.status, 400); assert.equal(invalid.data.code, 'INVALID_QUERY');
+});
+
 test('separate web and mobile entry pages, code, styles, model and PDF assets work without Lovable', async () => {
   for (const path of ['/', '/web/', '/web/app.js', '/web/styles.css', '/mobile/', '/mobile/app.js', '/mobile/styles.css', '/shared/application.js', '/shared/styles.css', '/companies.json', '/model/model-worker.mjs', '/model/sgd.json', '/vendor/pdfjs/build/pdf.mjs', '/vendor/pdfjs/build/pdf.worker.mjs', '/mobile/manifest.webmanifest']) {
     const result = await request(path); assert.equal(result.status, 200, path);

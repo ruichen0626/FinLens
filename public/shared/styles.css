@@ -90,6 +90,12 @@ label.field-label{display:block;font-size:.8rem;font-weight:500;margin-bottom:9p
 .mode-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px;gap:22px}
 .mode-tab{display:flex;gap:8px;align-items:center;background:none;color:var(--muted);border-bottom:2px solid transparent;padding:0 0 12px;font-size:.8rem}
 .mode-tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+.mops-source{display:flex;align-items:flex-start;gap:18px;padding:24px;background:#f3f9f6;border:1px solid #d7e8e0;border-radius:9px}
+.mops-source .upload-icon{flex-shrink:0}
+.mops-source h3{font-size:.94rem;font-weight:600;line-height:1.8}
+.mops-source p{font-size:.82rem;line-height:1.9;color:var(--muted);margin:8px 0 13px}
+.mops-source a{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;color:var(--teal);min-height:32px}
+.mops-source a:hover{text-decoration:underline;text-underline-offset:3px}
 .upload-zone{border:1px dashed #afc7c9;border-radius:9px;background:#f8fbfa;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:25px;cursor:pointer;text-align:center;transition:background .15s}
 .upload-zone.dragging,.upload-zone:hover{background:#e8f6f1;border-color:var(--teal)}
 .upload-icon{color:var(--teal);border-radius:50%;width:56px;height:56px;display:grid;place-items:center;background:#e7f3ed}
