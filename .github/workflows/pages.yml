@@ -32,7 +32,7 @@ jobs:
       - name: Check source changes
         if: github.event_name == 'push'
         run: npm test
-      - name: Refresh official finance RSS
+      - name: Refresh official financial news
         run: node scripts/update-news.mjs --allow-stale
       - name: Prepare public website
         run: node scripts/build-pages.mjs

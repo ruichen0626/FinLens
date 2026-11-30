@@ -1,7 +1,7 @@
 import { icon, esc, button, link, disclaimer } from '../ui.js';
 
 export function renderShell({ content, active, state, nav }) {
-  const titles = { '/': '研究首頁', '/upload': '掃描財報', '/watchlist': '我的追蹤', '/history': '分析紀錄', '/profile': '個人資料', '/analysis': '分析結果' };
+  const titles = { '/': '研究首頁', '/upload': '掃描財報', '/news': '金融新聞', '/watchlist': '我的追蹤', '/history': '分析紀錄', '/profile': '個人資料', '/analysis': '分析結果' };
   const selected = active.startsWith('/company/') ? '/' : active;
   return `<div class="app-body mobile-app"><header class="topbar mobile-topbar"><a class="mobile-brand" href="#/"><span class="brand-mark">${icon('scan', 23)}</span><span>財報透鏡<small>FinLens</small></span></a><div class="top-actions">${state.user ? `<a class="avatar" href="#/profile" aria-label="個人資料">${esc(state.user.name.slice(0, 1))}</a>${button('', 'logout', 'btn-ghost btn-icon', 'data-action="logout" aria-label="登出"')}` : button('登入', 'user', 'btn-small', 'data-action="login"')}</div></header><main class="main-content mobile-content" aria-label="${titles[active] || '公司研究'}">${active !== '/' ? `<div class="mobile-page-label">${titles[active] || '公司研究'}</div>` : ''}${content}<footer class="footer">財報透鏡 FinLens · 手機版<br>原始財報僅在本次瀏覽器記憶體處理。</footer></main></div>
   <nav class="mobile-nav" aria-label="手機導覽">${nav.map(([path, label, name]) => `<a href="#${path}" class="${selected === path ? 'active' : ''}" ${selected === path ? 'aria-current="page"' : ''}>${icon(name)}${path === '/' ? '研究首頁' : path === '/upload' ? '掃描財報' : label}</a>`).join('')}</nav>`;

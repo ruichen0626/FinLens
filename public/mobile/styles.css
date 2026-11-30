@@ -52,7 +52,7 @@
 .workflow-step p{font-size:.62rem;line-height:1.8}
 .notice{font-size:.7rem;padding:12px 13px}
 .footer{flex-direction:column;gap:3px;font-size:.62rem;margin-top:25px;padding-top:18px}
-.mobile-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;bottom:0;left:0;right:0;z-index:40;height:calc(69px + env(safe-area-inset-bottom));padding:5px 8px env(safe-area-inset-bottom);background:#fffffff5;border-top:1px solid var(--border);backdrop-filter:blur(12px)}
+.mobile-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;z-index:40;height:calc(69px + env(safe-area-inset-bottom));padding:5px 8px env(safe-area-inset-bottom);background:#fffffff5;border-top:1px solid var(--border);backdrop-filter:blur(12px)}
 .mobile-nav a{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;font-size:.63rem;color:#8b9da7;position:relative}
 .mobile-nav a svg{width:20px;height:20px}
 .mobile-nav a.active{color:var(--teal);font-weight:600}

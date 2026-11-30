@@ -20,7 +20,13 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
         newsRequests++;
         if (failNews) return new Response('', { status: 503 });
         const timestamp = new Date().toISOString();
-        return new Response(JSON.stringify({ version: 1, updatedAt: timestamp, items: [{ title: '台積電財經新聞測試 <img src=x onerror=alert(1)>', url: 'https://www.cna.com.tw/news/afe/202611300001.aspx', publishedAt: timestamp }] }), { headers: { 'Content-Type': 'application/json' } });
+        return new Response(JSON.stringify({ version: 1, updatedAt: timestamp, items: [
+          { title: '台積電股價測試 <img src=x onerror=alert(1)>', url: 'https://www.cna.com.tw/news/afe/202611300001.aspx', publishedAt: timestamp },
+          { title: '整體金融市場測試', url: 'https://www.cna.com.tw/news/afe/202611300002.aspx', publishedAt: timestamp },
+          { title: '鴻海股利新聞測試', url: 'https://www.cna.com.tw/news/afe/202611300003.aspx', publishedAt: timestamp },
+          { title: '台積電新製程量產測試', url: 'https://www.cna.com.tw/news/afe/202611300004.aspx', publishedAt: timestamp },
+          { title: '威力彩開獎測試', url: 'https://www.cna.com.tw/news/ahel/202611300005.aspx', publishedAt: timestamp }
+        ] }), { headers: { 'Content-Type': 'application/json' } });
       }
       const response = await nativeFetch(new URL(input, base), { ...init, headers: { ...init.headers, ...(cookie ? { Cookie: cookie } : {}) } });
       const next = response.headers.get('set-cookie'); if (next) cookie = next.split(';')[0]; return response;
@@ -47,7 +53,7 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
     ({ application } = await import(`../public/${client}/app.js`)); await application.ready; await until(() => $('#company-search'), 'home page');
     assert.equal(dom.window.document.querySelectorAll('.company-card').length, 6);
     assert.equal(dom.window.document.querySelectorAll('iframe').length, 0);
-    assert.equal(dom.window.document.querySelectorAll('.mobile-nav a').length, client === 'mobile' ? 4 : 0);
+    assert.equal(dom.window.document.querySelectorAll('.mobile-nav a').length, client === 'mobile' ? 5 : 0);
     assert.equal(Boolean($('.sidebar')), client === 'web');
     assert.equal(Boolean($('.mobile-hero')), client === 'mobile');
     input('#company-search', '2330'); assert.equal(dom.window.document.querySelectorAll('.company-card').length, 1); assert.match($('#company-results').textContent, /台積電/);
@@ -88,9 +94,24 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
     await go('/history'); assert.equal($('[data-open-report]'), null);
     assert.equal(dom.window.location.pathname, `/${client}/`);
     assert.equal(dom.window.document.querySelectorAll('iframe').length, 0);
-    await go('/company/2330'); await until(() => $('.news-title'), 'finance news');
+    await go('/news'); await until(() => dom.window.document.querySelectorAll('.news-title').length === 3, 'financial news workspace');
+    assert.equal($('.page-heading').textContent, '金融新聞');
+    assert.match(dom.window.document.title, /^金融新聞｜/);
+    assert.equal($('nav a[aria-current="page"]').getAttribute('href'), '#/news');
+    assert.equal($('#scan-form'), null);
+    await go('/company/2317'); await until(() => $('#refresh-news')?.disabled === false, 'Hon Hai company news');
+    assert.equal(dom.window.document.querySelectorAll('.news-title').length, 1);
+    assert.equal($('.news-title').textContent, '鴻海股利新聞測試');
+    await go('/company/1101'); await until(() => $('#refresh-news')?.disabled === false, 'company without news');
+    assert.equal($('.news-title'), null);
+    assert.match($('#news-list').textContent, /尚無台泥的相關報導/);
+    assert.equal($('#news-list a').textContent, '查看金融新聞');
+    $('#news-list a').click(); await until(() => $('.page-heading')?.textContent === '金融新聞' && dom.window.document.querySelectorAll('.news-title').length === 3, 'empty company news link');
+    await go('/company/2330'); await until(() => $('.news-title'), 'company news');
+    assert.equal(dom.window.document.querySelectorAll('.news-title').length, 1);
     assert.equal($('.quote-panel'), null); assert.equal($('#quote-values'), null);
-    assert.match($('.news-title').textContent, /台積電財經新聞測試/);
+    assert.match($('.news-title').textContent, /台積電股價測試/);
+    assert.equal($('#finance-news-title').textContent, '公司金融新聞');
     assert.equal($('.news-title').target, '_blank');
     assert.equal($('.news-title').href, 'https://www.cna.com.tw/news/afe/202611300001.aspx');
     assert.equal($('#news-list img'), null);

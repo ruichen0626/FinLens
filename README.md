@@ -74,11 +74,11 @@ node server.mjs
 
 壓縮檔不含開發時的資料庫與測試帳號。換電腦時，請先停止服務，再備份或搬移整個 `data` 目錄。
 
-## 財經新聞與模型
+## 金融新聞與模型
 
-公司研究頁顯示中央通訊社的近期財經新聞，包含標題、來源、發布時間與原文連結，優先顯示公司相關報導。網站不再提供股價行情區塊。新聞只引用官方 RSS 的標題與連結，不保存新聞全文或圖片；原文在來源網站閱讀。[中央通訊社 RSS 與使用規範](https://www.cna.com.tw/about/rss.aspx)
+研究工作台新增「金融新聞」，依發布時間顯示中央通訊社近 7 天的最新 20 則金融報導。來源為[中央社金融分類](https://www.cna.com.tw/list/abk.aspx)的標題清單，以及官方 RSS 中標題明確提及銀行、保險、證券、股匯市、利率、理財或金融政策等主題的報導；排除一般科技、產業消息與彩券開獎。公司研究頁再依公司名稱或明確證券代號篩選最近 5 則；來源內沒有相關報導時顯示提示，並提供「查看金融新聞」連結。網站不再提供股價行情區塊。每則新聞包含標題、來源、發布時間與原文連結，不保存新聞全文或圖片；原文在來源網站閱讀。[中央通訊社 RSS 與使用規範](https://www.cna.com.tw/about/rss.aspx)
 
-`.github/workflows/pages.yml` 在程式更新、手動執行及每半小時排程時擷取 RSS，並發布到原本的 GitHub Pages 網址。新聞資料於部署時產生，頁面會顯示實際擷取時間及文章發布時間。若來源暫時不可用，保留先前快照與時間標示；新聞失敗不影響財報分析。GitHub 的排程可能延後，長期無活動時也可能停用，可在 Actions 手動重新執行。
+`.github/workflows/pages.yml` 在程式更新、手動執行及每半小時排程時更新金融新聞清單，並發布到原本的 GitHub Pages 網址。新聞資料於部署時產生，頁面會顯示實際擷取時間及文章發布時間。若來源暫時不可用，保留先前快照與時間標示；新聞失敗不影響財報分析。GitHub 的排程可能延後，長期無活動時也可能停用，可在 Actions 手動重新執行。
 
 本機更新新聞可執行 `npm.cmd run news`；`npm.cmd` 開發依賴安裝完成後也能執行 `node scripts/build-pages.mjs`，產生只包含首頁與公開資源的 `_site/`。本機資料庫與已打包的模型仍可獨立執行。
 
@@ -115,7 +115,7 @@ public/paths.js           支援 GitHub Pages repository 子路徑的資源位�
 public/ui.js              介面工具與 SVG 圖示
 public/companies.json     官方公司名單快照
 public/news.js            新聞讀取、公司相關性及日期檢查
-public/finance-news.json  中央通訊社 RSS 新聞快照
+public/finance-news.json  中央通訊社金融分類與 RSS 金融新聞快照
 public/model/             原始 SGD 模型與解釋程式
 public/vendor/pdfjs/      本機 PDF.js 與其授權文件
 test/                     模型、API、資料隔離與 DOM 互動測試

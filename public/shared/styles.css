@@ -123,7 +123,6 @@ label.field-label{display:block;font-size:.8rem;font-weight:500;margin-bottom:9p
 .news-title{display:block;font-size:.92rem;font-weight:550;line-height:1.8;overflow-wrap:anywhere}
 .news-title:hover{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
 .news-meta{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-top:9px;font-size:.74rem;color:var(--muted);line-height:1.7}
-.news-related{color:var(--teal);background:var(--teal-light);border-radius:4px;padding:2px 7px;font-size:.7rem}
 .news-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;font-size:.72rem;line-height:1.8;color:var(--muted);padding-top:13px;border-top:1px solid var(--border)}
 .news-footer a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
 .news-message{font-size:.84rem;line-height:1.9;color:var(--muted);padding:18px 0}

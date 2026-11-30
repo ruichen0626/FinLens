@@ -2,7 +2,7 @@ import { icon, esc, button } from '../ui.js';
 import { assetURL } from '../paths.js';
 
 export function renderShell({ content, active, state, nav }) {
-  const titles = { '/': '公司搜尋', '/upload': '上傳財報', '/watchlist': '我的追蹤', '/history': '分析紀錄', '/profile': '個人資料', '/analysis': '分析結果' };
+  const titles = { '/': '公司搜尋', '/upload': '上傳財報', '/news': '金融新聞', '/watchlist': '我的追蹤', '/history': '分析紀錄', '/profile': '個人資料', '/analysis': '分析結果' };
   const title = titles[active] || '公司研究';
   const selected = active.startsWith('/company/') ? '/' : active;
   return `<aside class="sidebar" aria-label="網頁版導覽">

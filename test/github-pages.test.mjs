@@ -52,7 +52,7 @@ for (const client of ['web', 'mobile']) test(`Pages ${client}: loads without an 
       const url = new URL(input, base);
       if (url.pathname === `${prefix}public/finance-news.json`) {
         const timestamp = new Date().toISOString();
-        return Promise.resolve(new Response(JSON.stringify({ version: 1, updatedAt: timestamp, items: [{ title: '台積電財經新聞靜態網站測試', url: 'https://www.cna.com.tw/news/afe/202611300001.aspx', publishedAt: timestamp }] }), { headers: { 'Content-Type': 'application/json' } }));
+        return Promise.resolve(new Response(JSON.stringify({ version: 1, updatedAt: timestamp, items: [{ title: '台積電股價新聞靜態網站測試', url: 'https://www.cna.com.tw/news/afe/202611300001.aspx', publishedAt: timestamp }] }), { headers: { 'Content-Type': 'application/json' } }));
       }
       return nativeFetch(url, init);
     },
@@ -88,9 +88,17 @@ for (const client of ['web', 'mobile']) test(`Pages ${client}: loads without an 
     $('#close-modal').click(); dom.window.location.hash = '/company/2330';
     await until(() => $('.news-title'));
     assert.equal($('.quote-panel'), null);
-    assert.match($('.news-title').textContent, /台積電財經新聞靜態網站測試/);
+    assert.match($('.news-title').textContent, /台積電股價新聞靜態網站測試/);
     assert.equal($('.news-title').href, 'https://www.cna.com.tw/news/afe/202611300001.aspx');
     assert.match($('.news-meta').textContent, /中央通訊社/);
+    dom.window.location.hash = '/company/2317';
+    await until(() => $('#news-list')?.textContent.includes('尚無鴻海的相關報導'));
+    assert.equal($('.news-title'), null);
+    $('#news-list a').click();
+    await until(() => $('.page-heading')?.textContent === '金融新聞' && $('.news-title'));
+    assert.equal($('nav a[aria-current="page"]').getAttribute('href'), '#/news');
+    assert.match($('.news-title').textContent, /台積電股價新聞靜態網站測試/);
+    assert.equal($('#scan-form'), null);
   } finally {
     application?.dispose(); for (const worker of workers) await worker.terminate(); dom.window.close();
     for (const [key, descriptor] of descriptors) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key]; }

@@ -1,59 +1,17 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T13:34:50.144Z",
+  "updatedAt": "2026-11-30T15:05:05.080Z",
   "source": {
     "name": "中央通訊社",
-    "url": "https://www.cna.com.tw/list/afe.aspx",
+    "url": "https://www.cna.com.tw/list/abk.aspx",
     "feedUrl": "https://feeds.feedburner.com/rsscna/finance"
   },
   "items": [
     {
-      "title": "威力彩第115096期開獎",
-      "url": "https://www.cna.com.tw/news/ahel/202611300287.aspx",
+      "title": "美股AI類IPO巨浪超越庫藏股吸收量　恐預告跌勢",
+      "url": "https://www.cna.com.tw/news/aopl/202611300299.aspx",
       "source": "中央通訊社",
-      "publishedAt": "2026-11-30T12:52:35.000Z"
-    },
-    {
-      "title": "5G SA應用來了　電信業迎差異化連網時代",
-      "url": "https://www.cna.com.tw/news/afe/202611300286.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T12:49:32.000Z"
-    },
-    {
-      "title": "今彩539第115289期開獎",
-      "url": "https://www.cna.com.tw/news/ahel/202611300284.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T12:44:28.000Z"
-    },
-    {
-      "title": "德國電動車2027年需求首破百萬  產能不足交車久成隱憂",
-      "url": "https://www.cna.com.tw/news/afe/202611300278.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T12:15:15.000Z"
-    },
-    {
-      "title": "第3季電腦及資訊服務業營業額年增19.82%　續寫同季新高",
-      "url": "https://www.cna.com.tw/news/afe/202611300277.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T12:11:12.000Z"
-    },
-    {
-      "title": "三圓斥資3.6億向關係人買81席車位　加速台北之星去化",
-      "url": "https://www.cna.com.tw/news/afe/202611300271.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T11:38:59.000Z"
-    },
-    {
-      "title": "跨部會打造新藥研發整合服務　加速開發、促進成果轉譯",
-      "url": "https://www.cna.com.tw/news/afe/202611300268.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T11:29:53.000Z"
-    },
-    {
-      "title": "鼎晉新藥三期解盲達標　明年上半年申請藥證",
-      "url": "https://www.cna.com.tw/news/afe/202611300264.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T11:13:44.000Z"
+      "publishedAt": "2026-11-30T13:50:03.000Z"
     },
     {
       "title": "韓國擴大股市穩定基金規模　有望逾5000億元",
@@ -65,7 +23,8 @@
       "title": "高麗雪：中信銀資料中心授信曝險僅占0.24%　風險可控",
       "url": "https://www.cna.com.tw/news/afe/202611300260.aspx",
       "source": "中央通訊社",
-      "publishedAt": "2026-11-30T11:08:35.000Z"
+      "publishedAt": "2026-11-30T11:08:00.000Z",
+      "section": "金融"
     },
     {
       "title": "新台幣11月累計重貶4.68角　央行：貶值非台美利差因素",
@@ -74,58 +33,137 @@
       "publishedAt": "2026-11-30T10:51:28.000Z"
     },
     {
-      "title": "上銀設大馬孫公司攻AI晶片測試設備　拚明年出貨",
-      "url": "https://www.cna.com.tw/news/afe/202611300256.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T10:50:26.000Z"
-    },
-    {
       "title": "中信金：明年發放股利比今年好　10月LCR高於內部管理目標",
       "url": "https://www.cna.com.tw/news/afe/202611300255.aspx",
       "source": "中央通訊社",
-      "publishedAt": "2026-11-30T10:49:24.000Z"
+      "publishedAt": "2026-11-30T10:49:00.000Z",
+      "section": "金融"
     },
     {
-      "title": "史上規模最大合併案　SpaceX與特斯拉傳有望年底前達協議",
-      "url": "https://www.cna.com.tw/news/aopl/202611300254.aspx",
+      "title": "合庫金談合併若有合適對象不排斥　估台灣央行12月升息機率高",
+      "url": "https://www.cna.com.tw/news/afe/202611300229.aspx",
       "source": "中央通訊社",
-      "publishedAt": "2026-11-30T10:48:22.000Z"
+      "publishedAt": "2026-11-30T09:42:00.000Z",
+      "section": "金融"
     },
     {
-      "title": "美擬對新加坡徵20%關稅  黃循財駁調查誤導、強調據理力爭",
-      "url": "https://www.cna.com.tw/news/aopl/202611300253.aspx",
+      "title": "渣打：數位化促全球貿易規模成長　2031年再增2.8兆美元",
+      "url": "https://www.cna.com.tw/news/afe/202611300154.aspx",
       "source": "中央通訊社",
-      "publishedAt": "2026-11-30T10:44:19.000Z"
+      "publishedAt": "2026-11-30T07:48:00.000Z",
+      "section": "金融"
     },
     {
-      "title": "中華電信遇駭客AI攻擊　4.6萬筆抽獎個資疑遭存取",
-      "url": "https://www.cna.com.tw/news/afe/202611300250.aspx",
+      "title": "處置股制度檢討　金管會：若有共識最快年底前公布",
+      "url": "https://www.cna.com.tw/news/afe/202611300079.aspx",
       "source": "中央通訊社",
-      "publishedAt": "2026-11-30T10:32:13.000Z"
+      "publishedAt": "2026-11-30T04:25:00.000Z",
+      "section": "金融"
     },
     {
-      "title": "陽明拓展船隊　布建6艘2.4萬TEU貨櫃輪",
-      "url": "https://www.cna.com.tw/news/afe/202611300248.aspx",
+      "title": "網銀盜轉案　金管會：檢討OTP驗證、公會明年首季提報告",
+      "url": "https://www.cna.com.tw/news/afe/202611300069.aspx",
       "source": "中央通訊社",
-      "publishedAt": "2026-11-30T10:25:08.000Z"
+      "publishedAt": "2026-11-30T04:04:00.000Z",
+      "section": "金融"
     },
     {
-      "title": "經部預告明年再生能源躉購費率　新增浮式風電每度8.4266元",
-      "url": "https://www.cna.com.tw/news/afe/202611300245.aspx",
+      "title": "彭金隆：不預設未來台股穩市方式　縮小漲跌幅要謹慎使用",
+      "url": "https://www.cna.com.tw/news/afe/202611300038.aspx",
       "source": "中央通訊社",
-      "publishedAt": "2026-11-30T10:15:02.000Z"
+      "publishedAt": "2026-11-30T03:09:00.000Z",
+      "section": "金融"
     },
     {
-      "title": "特力屋改裝轉型　何湯雄：未來不開大店改走精而強",
-      "url": "https://www.cna.com.tw/news/afe/202611300244.aspx",
+      "title": "金融三業前10月獲利衝1.3兆　全年有望創新高",
+      "url": "https://www.cna.com.tw/news/afe/202611290107.aspx",
       "source": "中央通訊社",
-      "publishedAt": "2026-11-30T10:12:00.000Z"
+      "publishedAt": "2026-11-29T07:57:00.000Z",
+      "section": "金融"
     },
     {
-      "title": "AI紅利推升薪資　114年總薪資中位數56.6萬元續創高",
-      "url": "https://www.cna.com.tw/news/afe/202611300243.aspx",
+      "title": "全球虛擬資產市場展望　業者：迎機構化提升3趨勢",
+      "url": "https://www.cna.com.tw/news/afe/202611290042.aspx",
       "source": "中央通訊社",
-      "publishedAt": "2026-11-30T10:10:57.000Z"
+      "publishedAt": "2026-11-29T02:27:00.000Z",
+      "section": "金融"
+    },
+    {
+      "title": "銀行搶進VASP市場　看好保管、交換、移轉3大商機",
+      "url": "https://www.cna.com.tw/news/afe/202611290039.aspx",
+      "source": "中央通訊社",
+      "publishedAt": "2026-11-29T02:06:00.000Z",
+      "section": "金融"
+    },
+    {
+      "title": "第一金：目標股利配發率6成以上　評估證券壽險子公司增資",
+      "url": "https://www.cna.com.tw/news/afe/202611270255.aspx",
+      "source": "中央通訊社",
+      "publishedAt": "2026-11-27T12:56:00.000Z",
+      "section": "金融"
+    },
+    {
+      "title": "金管會強化金融資安韌性推3大措施　擬將供應商納聯防機制",
+      "url": "https://www.cna.com.tw/news/afe/202611270238.aspx",
+      "source": "中央通訊社",
+      "publishedAt": "2026-11-27T11:52:00.000Z",
+      "section": "金融"
+    },
+    {
+      "title": "國泰金看好台灣持續受惠AI　預期台美年底前有升息機會",
+      "url": "https://www.cna.com.tw/news/afe/202611270220.aspx",
+      "source": "中央通訊社",
+      "publishedAt": "2026-11-27T10:44:00.000Z",
+      "section": "金融"
+    },
+    {
+      "title": "台新新光金前3季獲利達642億元　股利發放考量3因素",
+      "url": "https://www.cna.com.tw/news/afe/202611270209.aspx",
+      "source": "中央通訊社",
+      "publishedAt": "2026-11-27T10:14:00.000Z",
+      "section": "金融"
+    },
+    {
+      "title": "國泰金：股利政策會反映獲利創高　不讓投資人失望",
+      "url": "https://www.cna.com.tw/news/afe/202611270193.aspx",
+      "source": "中央通訊社",
+      "publishedAt": "2026-11-27T09:25:00.000Z",
+      "section": "金融"
+    },
+    {
+      "title": "台股單月跌逾5%拖累　壽險業10月稅前虧損112億",
+      "url": "https://www.cna.com.tw/news/afe/202611260300.aspx",
+      "source": "中央通訊社",
+      "publishedAt": "2026-11-26T13:33:00.000Z",
+      "section": "金融"
+    },
+    {
+      "title": "2028年公平待客評核機制出爐　114家金融業受評",
+      "url": "https://www.cna.com.tw/news/afe/202611260278.aspx",
+      "source": "中央通訊社",
+      "publishedAt": "2026-11-26T12:01:00.000Z",
+      "section": "金融"
+    },
+    {
+      "title": "因應AI駭客攻擊　金管會要求金融業年底提資安自評報董事會",
+      "url": "https://www.cna.com.tw/news/afe/202611260269.aspx",
+      "source": "中央通訊社",
+      "publishedAt": "2026-11-26T11:29:00.000Z",
+      "section": "金融"
+    },
+    {
+      "title": "網銀盜轉案延燒　金管會接獲8銀行通報、涉10客戶共182萬",
+      "url": "https://www.cna.com.tw/news/afe/202611260264.aspx",
+      "source": "中央通訊社",
+      "publishedAt": "2026-11-26T10:52:00.000Z",
+      "section": "金融"
+    },
+    {
+      "title": "華南金：前10月獲利賺贏去年全年　明年股利有望優於今年",
+      "url": "https://www.cna.com.tw/news/afe/202611260231.aspx",
+      "source": "中央通訊社",
+      "publishedAt": "2026-11-26T09:21:00.000Z",
+      "section": "金融"
     }
   ]
 }

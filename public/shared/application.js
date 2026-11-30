@@ -35,7 +35,7 @@ async function refreshLibrary() {
   catch (error) { state.libraryError = error.message; }
 }
 function isWatched(code) { return state.library.watchlist.some(item => item.company_code === code); }
-const nav = [ ['/', '公司搜尋', 'search'], ['/upload', '上傳財報', 'scan'], ['/watchlist', '我的追蹤', 'bookmark'], ['/history', '分析紀錄', 'history'] ];
+const nav = [ ['/', '公司搜尋', 'search'], ['/upload', '上傳財報', 'scan'], ['/news', '金融新聞', 'news'], ['/watchlist', '我的追蹤', 'bookmark'], ['/history', '分析紀錄', 'history'] ];
 function updateSearch() {
   const filtered = state.query.trim() || state.market !== '全部市場';
   const matches = state.catalogue.companies.filter(c => (state.market === '全部市場' || c.market === state.market) && `${c.code} ${c.name} ${c.fullName}`.toLowerCase().includes(state.query.trim().toLowerCase()));
@@ -113,10 +113,16 @@ async function runScan(event) {
 }
 
 function companyView(company) {
-  return `<a class="back-link" href="#/">公司搜尋 ${icon('chevron', 12)} 公司研究</a><div class="company-heading"><div><div class="eyebrow">個股研究 / ${esc(company.market)}</div><h1 class="page-heading">${esc(company.name)} <span class="mono">${company.code}</span></h1><p>${esc(company.fullName || company.name)}</p></div>${button(isWatched(company.code) ? '已加入追蹤' : '加入追蹤', isWatched(company.code) ? 'check' : 'bookmark', isWatched(company.code) ? 'btn-soft' : '', `data-watch="${company.code}"`)}</div><section class="surface news-panel" aria-labelledby="finance-news-title"><div class="news-header"><div><h2 class="section-title" id="finance-news-title">${icon('news', 18)}近期財經新聞</h2><p id="news-context" class="news-caption">優先顯示公司相關報導</p></div>${button('', 'refresh', 'btn-ghost btn-icon', 'type="button" id="refresh-news" aria-label="重新載入財經新聞"')}</div><div id="news-list" class="news-list" aria-live="polite"><p class="news-message">正在讀取近期財經新聞…</p></div><div class="news-footer"><span id="news-updated"></span><a href="${financeNewsSource.url}" target="_blank" rel="noopener noreferrer">來源：${financeNewsSource.name}</a></div></section>${scannerView(false)}<section class="company-history"><div class="section-top"><h2 class="section-title">歷年分析紀錄</h2>${link('查看全部', '#/history', '', 'text-btn')}</div>${recordsView(company.code)}</section>`;
+  return `<a class="back-link" href="#/">公司搜尋 ${icon('chevron', 12)} 公司研究</a><div class="company-heading"><div><div class="eyebrow">個股研究 / ${esc(company.market)}</div><h1 class="page-heading">${esc(company.name)} <span class="mono">${company.code}</span></h1><p>${esc(company.fullName || company.name)}</p></div>${button(isWatched(company.code) ? '已加入追蹤' : '加入追蹤', isWatched(company.code) ? 'check' : 'bookmark', isWatched(company.code) ? 'btn-soft' : '', `data-watch="${company.code}"`)}</div>${newsPanelView(company)}${scannerView(false)}<section class="company-history"><div class="section-top"><h2 class="section-title">歷年分析紀錄</h2>${link('查看全部', '#/history', '', 'text-btn')}</div>${recordsView(company.code)}</section>`;
 }
-async function loadCompanyNews(company, id) {
-  $('refresh-news').onclick = () => loadCompanyNews(company, renderId);
+function newsPanelView(company = null) {
+  return `<section class="surface news-panel" aria-labelledby="finance-news-title"><div class="news-header"><div><h2 class="section-title" id="finance-news-title">${icon('news', 18)}${company ? '公司金融新聞' : '近期金融新聞'}</h2><p class="news-caption">${company ? `近 7 天與${esc(company.name)}相關的金融報導` : '銀行、保險、證券、股匯市、利率與金融政策，依發布時間排序'}</p></div>${button('', 'refresh', 'btn-ghost btn-icon', 'type="button" id="refresh-news" aria-label="重新載入新聞"')}</div><div id="news-list" class="news-list" aria-live="polite"><p class="news-message">正在讀取新聞…</p></div><div class="news-footer"><span id="news-updated"></span><a href="${financeNewsSource.url}" target="_blank" rel="noopener noreferrer">來源：${financeNewsSource.name}</a></div></section>`;
+}
+function newsView() {
+  return `<div class="eyebrow">FINANCIAL NEWS / 研究工作台</div><h1 class="page-heading">金融新聞</h1><p class="page-subtitle">關注金融市場、金融機構與政策動態。各公司的相關金融報導可在公司研究頁查看。</p>${newsPanelView()}`;
+}
+async function loadNews(company, id) {
+  $('refresh-news').onclick = () => loadNews(company, renderId);
   newsController?.abort();
   const controller = new AbortController(); newsController = controller;
   const timeout = setTimeout(() => controller.abort(), 12000);
@@ -125,12 +131,11 @@ async function loadCompanyNews(company, id) {
   try {
     const news = await fetchFinanceNews(company, { signal: controller.signal });
     if (id !== renderId || controller !== newsController || !$('news-list')) return;
-    $('news-context').textContent = news.items.some(item => item.related) ? `優先顯示${company.name}相關報導` : '近期財經要聞';
-    $('news-list').innerHTML = news.items.length ? news.items.map(item => `<article class="news-item"><a class="news-title" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.title)}</a><div class="news-meta">${item.related ? '<span class="news-related">公司相關</span>' : ''}<span>${esc(item.source)}</span><time datetime="${esc(item.publishedAt)}">${formatNewsTime(item.publishedAt)}</time></div></article>`).join('') : '<p class="news-message">目前沒有可顯示的近期新聞，可從下方來源連結查看更多報導。</p>';
+    $('news-list').innerHTML = news.items.length ? news.items.map(item => `<article class="news-item"><a class="news-title" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.title)}</a><div class="news-meta"><span>${esc(item.source)}</span><time datetime="${esc(item.publishedAt)}">${formatNewsTime(item.publishedAt)}</time></div></article>`).join('') : `<p class="news-message">${company ? `近期新聞來源中，尚無${esc(company.name)}的相關報導。${link('查看金融新聞', '#/news', '', 'text-btn')}` : '目前沒有可顯示的近期新聞，可從下方來源連結查看更多報導。'}</p>`;
     $('news-updated').textContent = `${news.stale ? '資料更新較久 · ' : ''}更新於 ${formatNewsTime(news.updatedAt)}`;
   } catch {
     if (id === renderId && controller === newsController && $('news-list')) {
-      $('news-list').innerHTML = '<p class="news-message">新聞暫時無法載入，可從下方來源連結查看。財報分析仍可使用。</p>';
+      $('news-list').innerHTML = `<p class="news-message">新聞暫時無法載入，可從下方來源連結查看。${company ? '財報分析仍可使用。' : ''}</p>`;
       $('news-updated').textContent = '';
     }
   } finally {
@@ -275,15 +280,16 @@ function confirmDelete(id) {
 function render() {
   renderId++;
   const path = route(); const changed = lastRoute !== path; lastRoute = path;
-  if (!path.startsWith('/company/')) newsController?.abort();
+  newsController?.abort();
   if (!state.catalogue) return;
   let content, bind;
   if (path === '/') { content = renderHome({ state }); bind = bindHome; }
   else if (path === '/upload') { content = `<div class="eyebrow">DOCUMENT ANALYSIS / 財報掃描</div><h1 class="page-heading">從一份財報，發現研究線索。</h1><p class="page-subtitle">選擇研究公司、上傳財報，讓 SGD 模型找出文字中的風險訊號。</p>${scannerView()}`; bind = bindScanner; }
   else if (/^\/company\/\d{4,6}$/.test(path)) {
     const company = state.catalogue.companies.find(c => c.code === path.split('/').at(-1));
-    if (company) { if (draft.company?.code !== company.code) draft = newDraft(company); content = companyView(company); bind = () => { bindScanner(); loadCompanyNews(company, renderId); }; }
-  } else if (path === '/history') { content = historyView(); bind = () => {
+    if (company) { if (draft.company?.code !== company.code) draft = newDraft(company); content = companyView(company); bind = () => { bindScanner(); loadNews(company, renderId); }; }
+  } else if (path === '/news') { content = newsView(); bind = () => loadNews(null, renderId); }
+  else if (path === '/history') { content = historyView(); bind = () => {
     on('history-query', 'input', e => { state.historyQuery = e.target.value; $('records-list').innerHTML = recordsView(); });
     on('history-risk', 'change', e => { state.historyRisk = e.target.value; $('records-list').innerHTML = recordsView(); });
   }; }
@@ -295,7 +301,7 @@ function render() {
   }); }
   else if (path === '/analysis') { content = resultView(); bind = bindResult; }
   if (!content) content = empty('找不到這個頁面', '請返回公司搜尋，繼續你的財報研究。', 'search', link('返回公司搜尋', '#/', 'search', 'btn btn-primary'));
-  document.title = `${path === '/' ? '公司搜尋' : path === '/analysis' ? '分析結果' : '財報研究'}｜財報透鏡 FinLens · ${clientName}`;
+  document.title = `${path === '/' ? '公司搜尋' : path === '/news' ? '金融新聞' : path === '/analysis' ? '分析結果' : '財報研究'}｜財報透鏡 FinLens · ${clientName}`;
   const backendNotice = state.backendAvailable ? '' : `<div class="notice" style="margin-bottom:22px" role="status">${usesCloudBackend ? '雲端會員服務暫時無法連線，請稍後重試。公司搜尋、財報分析與匯出摘要仍可使用。' : '此頁目前以靜態網站運作，可搜尋公司、掃描 SGD 模型及匯出摘要。會員與保存紀錄需連接資料庫服務。'}</div>`;
   app.innerHTML = renderShell({ content: backendNotice + content, active: path, state, nav }); bind?.();
   if (changed) window.scrollTo({ top: 0 });
