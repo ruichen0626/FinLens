@@ -1,169 +1,641 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T15:05:05.080Z",
+  "updatedAt": "2026-12-01T09:37:25.751Z",
   "source": {
-    "name": "中央通訊社",
-    "url": "https://www.cna.com.tw/list/abk.aspx",
-    "feedUrl": "https://feeds.feedburner.com/rsscna/finance"
+    "name": "鉅亨網",
+    "url": "https://news.cnyes.com/news/cat/tw_stock",
+    "feedUrl": "https://news.cnyes.com/rss/v1/news/category/tw_stock"
   },
   "items": [
     {
-      "title": "美股AI類IPO巨浪超越庫藏股吸收量　恐預告跌勢",
-      "url": "https://www.cna.com.tw/news/aopl/202611300299.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T13:50:03.000Z"
+      "title": "聯發國際布局餐食供應鏈 斥資逾2億元收購「韓濟名味品」9成股權",
+      "url": "https://news.cnyes.com/news/id/6677071",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T09:21:27.000Z",
+      "section": "台股"
     },
     {
-      "title": "韓國擴大股市穩定基金規模　有望逾5000億元",
-      "url": "https://www.cna.com.tw/news/afe/202611300263.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T11:13:42.000Z"
+      "title": "〈台幣〉升貶互見觀望聯準會動態 升值0.3分收32.943元",
+      "url": "https://news.cnyes.com/news/id/6677067",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T08:53:44.000Z",
+      "section": "台股"
     },
     {
-      "title": "高麗雪：中信銀資料中心授信曝險僅占0.24%　風險可控",
-      "url": "https://www.cna.com.tw/news/afe/202611300260.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T11:08:00.000Z",
-      "section": "金融"
+      "title": "岱宇第四季進入傳統旺季 拚全年轉盈",
+      "url": "https://news.cnyes.com/news/id/6676218",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T08:36:59.000Z",
+      "section": "台股"
     },
     {
-      "title": "新台幣11月累計重貶4.68角　央行：貶值非台美利差因素",
-      "url": "https://www.cna.com.tw/news/afe/202611300257.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T10:51:28.000Z"
+      "title": "台股操盤人筆記--當評價來到AI行情低點，保留參與行情回升的機會",
+      "url": "https://news.cnyes.com/news/id/6673686",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T08:31:35.000Z",
+      "section": "台股"
     },
     {
-      "title": "中信金：明年發放股利比今年好　10月LCR高於內部管理目標",
-      "url": "https://www.cna.com.tw/news/afe/202611300255.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T10:49:00.000Z",
-      "section": "金融"
+      "title": "〈永豐金投資展望〉2027萬物皆貴！黃蔭基：小籠包、愛馬仕包都漲價 估台今、明年各升息半碼",
+      "url": "https://news.cnyes.com/news/id/6676914",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T08:27:27.000Z",
+      "section": "台股"
     },
     {
-      "title": "合庫金談合併若有合適對象不排斥　估台灣央行12月升息機率高",
-      "url": "https://www.cna.com.tw/news/afe/202611300229.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T09:42:00.000Z",
-      "section": "金融"
+      "title": "全球PC今明年出貨恐連兩年衰退 宏碁加速非PC多角化布局抗逆風",
+      "url": "https://news.cnyes.com/news/id/6677010",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T08:20:09.000Z",
+      "section": "台股"
     },
     {
-      "title": "渣打：數位化促全球貿易規模成長　2031年再增2.8兆美元",
-      "url": "https://www.cna.com.tw/news/afe/202611300154.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T07:48:00.000Z",
-      "section": "金融"
+      "title": "錼創高層職務異動 兩位高階主管轉任顧問",
+      "url": "https://news.cnyes.com/news/id/6676980",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T08:00:12.000Z",
+      "section": "台股"
     },
     {
-      "title": "處置股制度檢討　金管會：若有共識最快年底前公布",
-      "url": "https://www.cna.com.tw/news/afe/202611300079.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T04:25:00.000Z",
-      "section": "金融"
+      "title": "信驊雙重結盟鞏固產能 與日月光集團簽長約、攜矽格建專屬產線",
+      "url": "https://news.cnyes.com/news/id/6676939",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T07:51:21.000Z",
+      "section": "台股"
     },
     {
-      "title": "網銀盜轉案　金管會：檢討OTP驗證、公會明年首季提報告",
-      "url": "https://www.cna.com.tw/news/afe/202611300069.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T04:04:00.000Z",
-      "section": "金融"
+      "title": "吉晟生技12月下旬上櫃 明年三大動能支撐成長",
+      "url": "https://news.cnyes.com/news/id/6674184",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T07:33:45.000Z",
+      "section": "台股"
     },
     {
-      "title": "彭金隆：不預設未來台股穩市方式　縮小漲跌幅要謹慎使用",
-      "url": "https://www.cna.com.tw/news/afe/202611300038.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-30T03:09:00.000Z",
-      "section": "金融"
+      "title": "〈永豐金投資展望〉台股2027化身「活潑山羊」上看53,000 黃蔭基：買黃金不如買台積電",
+      "url": "https://news.cnyes.com/news/id/6676900",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T07:13:33.000Z",
+      "section": "台股"
     },
     {
-      "title": "金融三業前10月獲利衝1.3兆　全年有望創新高",
-      "url": "https://www.cna.com.tw/news/afe/202611290107.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-29T07:57:00.000Z",
-      "section": "金融"
+      "title": "台股爆量小漲、投信加碼238億 三大法人同站多方買超257.31億元",
+      "url": "https://news.cnyes.com/news/id/6676938",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T07:05:55.000Z",
+      "section": "台股"
     },
     {
-      "title": "全球虛擬資產市場展望　業者：迎機構化提升3趨勢",
-      "url": "https://www.cna.com.tw/news/afe/202611290042.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-29T02:27:00.000Z",
-      "section": "金融"
+      "title": "永豐新南向 曼谷代表人辦事處正式開業",
+      "url": "https://news.cnyes.com/news/id/6676905",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T06:35:33.000Z",
+      "section": "台股"
     },
     {
-      "title": "銀行搶進VASP市場　看好保管、交換、移轉3大商機",
-      "url": "https://www.cna.com.tw/news/afe/202611290039.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-29T02:06:00.000Z",
-      "section": "金融"
+      "title": "2027年不只看AI股！專家看好銅價長線　農產品、原油也藏投資機會",
+      "url": "https://news.cnyes.com/news/id/6676880",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T06:11:55.000Z",
+      "section": "台股"
     },
     {
-      "title": "第一金：目標股利配發率6成以上　評估證券壽險子公司增資",
-      "url": "https://www.cna.com.tw/news/afe/202611270255.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-27T12:56:00.000Z",
-      "section": "金融"
+      "title": "12月台股勝率高達80％！兩大集團作帳行情要發動了 可關注誰??",
+      "url": "https://news.cnyes.com/news/id/6676897",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T06:10:37.000Z",
+      "section": "台股"
     },
     {
-      "title": "金管會強化金融資安韌性推3大措施　擬將供應商納聯防機制",
-      "url": "https://www.cna.com.tw/news/afe/202611270238.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-27T11:52:00.000Z",
-      "section": "金融"
+      "title": "006208也要分割了？一張24萬有望大降，和0050之後到底怎麼選？",
+      "url": "https://news.cnyes.com/news/id/6676869",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T05:49:34.000Z",
+      "section": "台股"
     },
     {
-      "title": "國泰金看好台灣持續受惠AI　預期台美年底前有升息機會",
-      "url": "https://www.cna.com.tw/news/afe/202611270220.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-27T10:44:00.000Z",
-      "section": "金融"
+      "title": "〈焦點股〉邁威爾、Lumentum大漲 激勵光通訊股臉紅超過10檔亮燈漲停版",
+      "url": "https://news.cnyes.com/news/id/6676867",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T05:38:47.000Z",
+      "section": "台股"
     },
     {
-      "title": "台新新光金前3季獲利達642億元　股利發放考量3因素",
-      "url": "https://www.cna.com.tw/news/afe/202611270209.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-27T10:14:00.000Z",
-      "section": "金融"
+      "title": "〈焦點股〉台廠宣布玻纖布再漲三成 台玻爆量亮燈漲停板衝上月線",
+      "url": "https://news.cnyes.com/news/id/6676854",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T05:14:22.000Z",
+      "section": "台股"
     },
     {
-      "title": "國泰金：股利政策會反映獲利創高　不讓投資人失望",
-      "url": "https://www.cna.com.tw/news/afe/202611270193.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-27T09:25:00.000Z",
-      "section": "金融"
+      "title": "瀚亞投信人事異動 王伯莉年底退休、董俊男出任台灣執行長",
+      "url": "https://news.cnyes.com/news/id/6676693",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T04:36:10.000Z",
+      "section": "台股"
     },
     {
-      "title": "台股單月跌逾5%拖累　壽險業10月稅前虧損112億",
-      "url": "https://www.cna.com.tw/news/afe/202611260300.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-26T13:33:00.000Z",
-      "section": "金融"
+      "title": "高股息ETF大逆襲！這3檔今年打敗市值型ETF 00939含息報酬近6成奪冠",
+      "url": "https://news.cnyes.com/news/id/6676828",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T04:23:29.000Z",
+      "section": "台股"
     },
     {
-      "title": "2028年公平待客評核機制出爐　114家金融業受評",
-      "url": "https://www.cna.com.tw/news/afe/202611260278.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-26T12:01:00.000Z",
-      "section": "金融"
+      "title": "台塑新智能固態電池助力驗證 本土研發挺次世代電池技術邁向國際",
+      "url": "https://news.cnyes.com/news/id/6676819",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T04:10:36.000Z",
+      "section": "台股"
     },
     {
-      "title": "因應AI駭客攻擊　金管會要求金融業年底提資安自評報董事會",
-      "url": "https://www.cna.com.tw/news/afe/202611260269.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-26T11:29:00.000Z",
-      "section": "金融"
+      "title": "〈焦點股〉大東電斥資3.5億元買回庫藏股護盤 亮燈漲停",
+      "url": "https://news.cnyes.com/news/id/6674181",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T04:08:55.000Z",
+      "section": "台股"
     },
     {
-      "title": "網銀盜轉案延燒　金管會接獲8銀行通報、涉10客戶共182萬",
-      "url": "https://www.cna.com.tw/news/afe/202611260264.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-26T10:52:00.000Z",
-      "section": "金融"
+      "title": "00423A、00425A怎麼選？聯博首檔傘型ETF一檔拚月配息、一檔押未來龍頭？",
+      "url": "https://news.cnyes.com/news/id/6676785",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T03:48:49.000Z",
+      "section": "台股"
     },
     {
-      "title": "華南金：前10月獲利賺贏去年全年　明年股利有望優於今年",
-      "url": "https://www.cna.com.tw/news/afe/202611260231.aspx",
-      "source": "中央通訊社",
-      "publishedAt": "2026-11-26T09:21:00.000Z",
-      "section": "金融"
+      "title": "歲末景氣凍！無薪假人數新增452人衝上2620人 台中741人居全台之冠",
+      "url": "https://news.cnyes.com/news/id/6676776",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T03:36:26.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈勞動基金大虧〉股災拖累10月回吐2297億 前10月仍大賺2.21兆 勞退分紅縮水1.2萬",
+      "url": "https://news.cnyes.com/news/id/6676730",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T03:01:27.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈焦點股〉人形機器人題材點火 慧友強鎖漲停明年本業拚轉盈",
+      "url": "https://news.cnyes.com/news/id/6675501",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T03:00:04.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈焦點股〉鼎晉肉毒桿菌素三期解盲成功 浩鼎母憑子貴亮紅燈",
+      "url": "https://news.cnyes.com/news/id/6674180",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T02:19:48.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈焦點股〉精確搭低軌衛星題材 連亮二顆漲停燈",
+      "url": "https://news.cnyes.com/news/id/6676687",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T02:17:39.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "155萬投資人嗨翻！00919配息1.25元創高 連續15季殖利率突破10%",
+      "url": "https://news.cnyes.com/news/id/6676681",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T02:12:11.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "近40萬股民注意！00918本季估配息1.55元 年化配息率突破20%",
+      "url": "https://news.cnyes.com/news/id/6676647",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T02:07:31.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "雲品營運再添生力軍 富貴天心餐飲新地標年底前開出",
+      "url": "https://news.cnyes.com/news/id/6676615",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T01:50:31.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "盤中速報 - 集中市場加權指數上漲829.47點至41949.02點，漲幅2.02%",
+      "url": "https://news.cnyes.com/news/id/6676626",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T01:47:03.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "搶賺匯率與高息 兆豐銀推7大外幣定存年息最高5%",
+      "url": "https://news.cnyes.com/news/id/6676293",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T01:40:07.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "盤中速報 - 櫃買市場加權指數上漲12.3點至315.39點，漲幅4.06%",
+      "url": "https://news.cnyes.com/news/id/6676569",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T01:21:23.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "高盛：「聰明錢」一個月來首度淨買超美股 但不等於「翻多」",
+      "url": "https://news.cnyes.com/news/id/6676490",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T01:10:03.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "盤中速報 - 櫃買市場加權指數上漲9.91點至313點，漲幅3.27%",
+      "url": "https://news.cnyes.com/news/id/6676517",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T01:02:47.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "盤中速報 - 櫃買市場加權指數上漲8.49點至311.58點，漲幅2.8%",
+      "url": "https://news.cnyes.com/news/id/6676516",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T01:01:04.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈台股里程碑〉騰勢今掛牌上櫃 櫃買家數正式衝上900家大關",
+      "url": "https://news.cnyes.com/news/id/6675685",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T00:20:06.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "鉅亨速報 - Factset 最新調查：聯發科(2454-TW)EPS預估上修至73.43元，預估目標價為6000元",
+      "url": "https://news.cnyes.com/news/id/6676443",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T00:12:21.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "鉅亨速報 - Factset 最新調查：中信金(2891-TW)EPS預估上修至4.24元，預估目標價為75.5元",
+      "url": "https://news.cnyes.com/news/id/6676442",
+      "source": "鉅亨網",
+      "publishedAt": "2026-12-01T00:12:20.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "新光人壽電子保單下載系統遭未授權存取 已啟動資安鑑識通報主管機關",
+      "url": "https://news.cnyes.com/news/id/6676180",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T14:39:48.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "研調：消費訂單減、AI缺口擴大 明年首季MLCC合約價漲勢延續",
+      "url": "https://news.cnyes.com/news/id/6676132",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T13:53:14.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "AI從雲端走向實體 台新009837卡位日本機器人供應鏈商機",
+      "url": "https://news.cnyes.com/news/id/6676112",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T13:18:09.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈中信金法說〉中信銀估本季NIM回升 跟著半導體供應鏈加速赴美拓點",
+      "url": "https://news.cnyes.com/news/id/6675890",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T12:52:36.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "外資連10賣終結轉買 掃貨3檔主被動ETF、大砍3檔金控股",
+      "url": "https://news.cnyes.com/news/id/6676089",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T12:32:37.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "陽明鞏固歐洲線版圖 將購置6艘24000 TEU級LNG貨櫃船",
+      "url": "https://news.cnyes.com/news/id/6675881",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T12:01:34.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "否認33元是楊金龍防線？央行：無特定防守價位",
+      "url": "https://news.cnyes.com/news/id/6675875",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T11:51:57.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "中鴻董事長朱敏退休 莊東杰代行董事長職務",
+      "url": "https://news.cnyes.com/news/id/6675879",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T11:51:43.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "引爆2.8兆美元商機！渣打：中印領軍採購製造 亞洲5大市場牽動台灣AI供應鏈",
+      "url": "https://news.cnyes.com/news/id/6675867",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T11:42:34.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "仁寶小金雞普達系統預計12月底上櫃 明年營收估增近2成",
+      "url": "https://news.cnyes.com/news/id/6675730",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T11:38:09.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "台美利差造成弱勢台幣？央行否認 給出「金融性交易」理由",
+      "url": "https://news.cnyes.com/news/id/6675860",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T11:26:19.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "東台數位製造中心啟用 跨足金屬積層製造服務切入高階供應鏈",
+      "url": "https://news.cnyes.com/news/id/6675723",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T10:49:32.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈中信金法說〉高麗雪看台灣明年經濟審慎樂觀、AI長線趨勢不變 升息在所難免",
+      "url": "https://news.cnyes.com/news/id/6675506",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T10:41:49.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈合庫金法說〉 AI重點筆記 2026/11/30",
+      "url": "https://news.cnyes.com/news/id/6675707",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T10:31:50.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈中信金法說〉高麗雪：今年現金股利肯定超越前一年 配發率有望突破65%",
+      "url": "https://news.cnyes.com/news/id/6675679",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T10:29:57.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "00881今年配息3次合計8.6元！預估配息率近20% 看好AI訂單旺到明後年",
+      "url": "https://news.cnyes.com/news/id/6675708",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T10:15:02.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈合庫金法說〉首席徐千婷估央行12月高機率升息半碼！台股Q4飆5萬點 明年衝5.5萬",
+      "url": "https://news.cnyes.com/news/id/6675674",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T09:51:25.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "宏達電高層人事異動 任命法務長盧佳德為新任營運長",
+      "url": "https://news.cnyes.com/news/id/6675665",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T09:50:04.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "深化東南亞布局！上銀馬來西亞新據點成立 AI晶片測試設備2027年出貨",
+      "url": "https://news.cnyes.com/news/id/6675666",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T09:42:06.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈合庫金法說〉前3季獲利創新高 明年現金股利衝破1元？要觀察3重點",
+      "url": "https://news.cnyes.com/news/id/6675585",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T09:27:35.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈台幣〉股匯脫鉤一度又貶破33元 收貶1.1分至32.946元",
+      "url": "https://news.cnyes.com/news/id/6675650",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T09:10:50.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "台揚下市倒數股價苦吞連15跌 公布10月自結單月虧損0元打平",
+      "url": "https://news.cnyes.com/news/id/6675640",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T09:00:07.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "鉅亨速報 - Factset 最新調查：健策(3653-TW)目標價調降至8650元，幅度約4.16%",
+      "url": "https://news.cnyes.com/news/id/6675564",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T08:10:21.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "菱生積極擴產明年Q1淡季落底 Q2隨記憶體客戶拉貨重返成長",
+      "url": "https://news.cnyes.com/news/id/6675562",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T08:10:05.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "佳宸12/1登錄興櫃、參考價千元創紀錄 訂單看到明年Q4",
+      "url": "https://news.cnyes.com/news/id/6675528",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T07:39:49.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "智賦科12/1登錄興櫃 兩大AI應用動能延續推升明年營運",
+      "url": "https://news.cnyes.com/news/id/6675504",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T07:12:55.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "台股強彈外資歸隊補貨342億 三大法人聯手買超528.81億元",
+      "url": "https://news.cnyes.com/news/id/6675505",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T07:00:00.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈台股盤後〉台股百花齊放狂飆1811點創第4大漲點 衝上4萬1千點收復月年線",
+      "url": "https://news.cnyes.com/news/id/6675503",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T06:57:54.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈財委會質詢〉彭金隆：處置股檢討最快年底公布 2027關鍵字選「鑫」期許三業共榮",
+      "url": "https://news.cnyes.com/news/id/6675424",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T05:44:56.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈焦點股〉光通訊超過10檔亮燈漲停 受惠AI伺服器升級高速光模組",
+      "url": "https://news.cnyes.com/news/id/6675416",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T05:27:02.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "墨石資本旗下 Datou Holding 獲 Nasdaq 核准保留「DATO」交易代碼",
+      "url": "https://news.cnyes.com/news/id/6675400",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T05:11:03.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "台股回神！百萬股東ETF誰最會漲？00981A近一周狂飆16.15%奪冠",
+      "url": "https://news.cnyes.com/news/id/6675278",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T04:31:58.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "鉅亨速報 - Factset 最新調查：國泰金(2882-TW)EPS預估下修至8.9元，預估目標價為127.1元",
+      "url": "https://news.cnyes.com/news/id/6675363",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T04:10:37.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "健康幣兌換開跑！12月1日新制一表看 11項癌症與血脂新藥納健保",
+      "url": "https://news.cnyes.com/news/id/6675332",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T04:08:30.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "盤中速報 - 集中市場加權指數上漲1597.71點至40905.79點，漲幅4.06%",
+      "url": "https://news.cnyes.com/news/id/6675290",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T03:24:22.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "正德看明年散裝市況 「運價更具波動性」",
+      "url": "https://news.cnyes.com/news/id/6675255",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T03:08:43.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "台灣10月製造業連亮第6顆黃紅燈 超過3成業者亮繁榮紅燈",
+      "url": "https://news.cnyes.com/news/id/6675221",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T02:30:05.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "高利率尾聲還要追長債？00992B鎖定7%以上高票息，短天期非投等債更有機會？",
+      "url": "https://news.cnyes.com/news/id/6675216",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T02:21:19.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈台股開盤〉選後台積領軍電子股反攻 早盤漲逾1,300點站回4萬 光通訊、ASIC走強",
+      "url": "https://news.cnyes.com/news/id/6675152",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T01:30:28.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "技嘉強調GB300合法出口馬來西亞並啟動追查 美方禁令不影響庫存與明年成長動能",
+      "url": "https://news.cnyes.com/news/id/6675133",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T01:19:20.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "美元指數攀高湧換匯潮！合庫雙幣優利定存 美元最高4.2%澳幣4.05%",
+      "url": "https://news.cnyes.com/news/id/6675086",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T01:15:35.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "盤中速報 - 櫃買市場加權指數上漲11.44點至297.21點，漲幅4%",
+      "url": "https://news.cnyes.com/news/id/6675085",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T01:02:29.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "盤中速報 - 集中市場加權指數上漲1222.24點至40530.32點，漲幅3.11%",
+      "url": "https://news.cnyes.com/news/id/6675084",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T01:02:21.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "盤中速報 - 櫃買市場加權指數上漲10.29點至296.06點，漲幅3.6%",
+      "url": "https://news.cnyes.com/news/id/6675081",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T01:00:44.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "盤中速報 - 集中市場加權指數上漲960.19點至40268.27點，漲幅2.44%",
+      "url": "https://news.cnyes.com/news/id/6675080",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T01:00:34.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "盤中速報 - 櫃買市場加權指數上漲5.95點至291.72點，漲幅2.08%",
+      "url": "https://news.cnyes.com/news/id/6675079",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T01:00:33.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "12月有「紅包行情」？台股上漲機率破8成 主動式ETF反彈逾13%完勝大盤",
+      "url": "https://news.cnyes.com/news/id/6674957",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T00:30:04.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "鉅亨速報 - Factset 最新調查：豐泰(9910-TW)EPS預估下修至4.03元，預估目標價為57.5元",
+      "url": "https://news.cnyes.com/news/id/6675020",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T00:11:01.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "鉅亨速報 - Factset 最新調查：國泰金(2882-TW)EPS預估下修至8.9元，預估目標價為127.1元",
+      "url": "https://news.cnyes.com/news/id/6675019",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-30T00:11:00.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈台股風向球〉連環套誰解？脫離最壞狀況的轉折看一訊號",
+      "url": "https://news.cnyes.com/news/id/6674983",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-29T23:06:15.000Z",
+      "section": "台股"
+    },
+    {
+      "title": "〈台股盤前要聞〉國壽提前減碼股票淨值比仍穩守11.2%以上、台新銀與新光銀拚元旦整併",
+      "url": "https://news.cnyes.com/news/id/6674946",
+      "source": "鉅亨網",
+      "publishedAt": "2026-11-29T20:10:03.000Z",
+      "section": "台股"
     }
   ]
 }

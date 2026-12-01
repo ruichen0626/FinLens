@@ -51,7 +51,12 @@ function updateSearch() {
 function bindHome() {
   updateSearch();
   on('company-search', 'input', event => { state.query = event.target.value; state.limit = 12; updateSearch(); });
-  on('search-form', 'submit', event => { event.preventDefault(); $('company-results').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  on('search-form', 'submit', event => {
+    event.preventDefault(); state.query = $('company-search').value.trim(); state.limit = 12;
+    const company = /^\d{4}$/.test(state.query) && state.catalogue.companies.find(item => item.code === state.query);
+    if (company) return navigate(`/company/${company.code}`);
+    updateSearch(); $('company-results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
   document.querySelectorAll('[data-market]').forEach(el => el.addEventListener('click', () => { state.market = el.dataset.market; state.limit = 12; render(); }));
   document.querySelectorAll('[data-query]').forEach(el => el.addEventListener('click', () => { state.query = el.dataset.query; state.limit = 12; $('company-search').value = state.query; updateSearch(); }));
 }
@@ -125,10 +130,10 @@ function companyView(company) {
   return `<div class="result-navigation no-print"><a id="company-back" class="btn btn-small result-back" href="#/" aria-label="返回公司搜尋">${icon('back', 18)}返回</a><a class="back-link" href="#/">公司搜尋 ${icon('chevron', 12)} 公司研究</a></div><div class="company-heading"><div><div class="eyebrow">個股研究 / ${esc(company.market)}</div><h1 class="page-heading">${esc(company.name)} <span class="mono">${company.code}</span></h1><p>${esc(company.fullName || company.name)}</p></div>${button(isWatched(company.code) ? '已加入追蹤' : '加入追蹤', isWatched(company.code) ? 'check' : 'bookmark', isWatched(company.code) ? 'btn-soft' : '', `data-watch="${company.code}"`)}</div>${newsPanelView(company)}${scannerView(false)}<section class="company-history"><div class="section-top"><h2 class="section-title">歷年分析紀錄</h2>${link('查看全部', '#/history', '', 'text-btn')}</div>${recordsView(company.code)}</section>`;
 }
 function newsPanelView(company = null) {
-  return `<section class="surface news-panel" aria-labelledby="finance-news-title"><div class="news-header"><div><h2 class="section-title" id="finance-news-title">${icon('news', 18)}${company ? '公司金融新聞' : '近期金融新聞'}</h2><p class="news-caption">${company ? `近 7 天與${esc(company.name)}相關的金融報導` : '銀行、保險、證券、股匯市、利率與金融政策，依發布時間排序'}</p></div>${button('', 'refresh', 'btn-ghost btn-icon', 'type="button" id="refresh-news" aria-label="重新載入新聞"')}</div><div id="news-list" class="news-list" aria-live="polite"><p class="news-message">正在讀取新聞…</p></div><div class="news-footer"><span id="news-updated"></span><a href="${financeNewsSource.url}" target="_blank" rel="noopener noreferrer">來源：${financeNewsSource.name}</a></div></section>`;
+  return `<section class="surface news-panel" aria-labelledby="finance-news-title"><div class="news-header"><div><h2 class="section-title" id="finance-news-title">${icon('news', 18)}${company ? '公司金融新聞' : '近期台股新聞'}</h2><p class="news-caption">${company ? `近 7 天與${esc(company.name)}相關的台股報導` : '鉅亨網台股新聞，依發布時間排序'}</p></div>${button('', 'refresh', 'btn-ghost btn-icon', 'type="button" id="refresh-news" aria-label="重新載入新聞"')}</div><div id="news-list" class="news-list" aria-live="polite"><p class="news-message">正在讀取新聞…</p></div><div class="news-footer"><span id="news-updated"></span><a href="${financeNewsSource.url}" target="_blank" rel="noopener noreferrer">來源：${financeNewsSource.name}</a></div></section>`;
 }
 function newsView() {
-  return `<div class="eyebrow">FINANCIAL NEWS / 研究工作台</div><h1 class="page-heading">金融新聞</h1><p class="page-subtitle">關注金融市場、金融機構與政策動態。各公司的相關金融報導可在公司研究頁查看。</p>${newsPanelView()}`;
+  return `<div class="eyebrow">FINANCIAL NEWS / 研究工作台</div><h1 class="page-heading">金融新聞</h1><p class="page-subtitle">鉅亨網台股新聞，追蹤台灣股市與上市櫃公司的最新動態。各公司的相關報導可在公司研究頁查看。</p>${newsPanelView()}`;
 }
 async function loadNews(company, id) {
   $('refresh-news').onclick = () => loadNews(company, renderId);

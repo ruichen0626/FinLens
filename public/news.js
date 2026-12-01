@@ -1,12 +1,17 @@
 import { assetURL } from './paths.js';
 
-export const financeNewsSource = Object.freeze({ name: '中央通訊社', url: 'https://www.cna.com.tw/list/abk.aspx' });
+export const financeNewsSource = Object.freeze({ name: '鉅亨網', url: 'https://news.cnyes.com/news/cat/tw_stock' });
 const week = 7 * 24 * 60 * 60 * 1000;
 const normalize = value => String(value || '').replaceAll('臺', '台').toLowerCase();
-const financialTopics = /金融|銀行|央行|金管會|金控|壽險|產險|保險|證券|股市|台股|美股|港股|日股|韓股|亞股|歐股|陸股|股票|股價|股利|股息|配息|除息|外資|投信|投顧|基金|ETF|期貨|債券|公債|美債|殖利率|匯率|外匯|新台幣|新臺幣|利率|利差|通膨|通縮|升息|降息|聯準會|貨幣政策|理財|資產管理|貸款|授信|存款|放款|存放款|網銀|純網銀|虛擬資產|加密貨幣|比特幣|數位貨幣|資本市場|加權指數|櫃買指數|證交所|交易所/i;
+export function canonicalNewsURL(value) {
+  let url; try { url = new URL(value); } catch { return null; }
+  const match = url.pathname.match(/^\/news\/id\/(\d+)\/?$/);
+  if (url.protocol !== 'https:' || url.hostname !== 'news.cnyes.com' || url.port || url.username || url.password || !match) return null;
+  return `https://news.cnyes.com/news/id/${match[1]}`;
+}
 
 export function isFinancialNews(item) {
-  return typeof item?.title === 'string' && (item.section === '金融' || financialTopics.test(item.title));
+  return typeof item?.title === 'string' && item.section === '台股' && Boolean(canonicalNewsURL(item.url));
 }
 
 function readNewsSnapshot(data, now) {
@@ -14,13 +19,12 @@ function readNewsSnapshot(data, now) {
   const seen = new Set(); const items = [];
   for (const item of data.items) {
     if (!isFinancialNews(item)) continue;
-    let url; try { url = new URL(item.url); } catch { continue; }
+    const url = canonicalNewsURL(item.url);
     const time = Date.parse(item.publishedAt);
-    if (typeof item.title !== 'string' || !item.title.trim() || item.title.length > 300 || url.protocol !== 'https:' || url.hostname !== 'www.cna.com.tw' || !url.pathname.startsWith('/news/') || !Number.isFinite(time) || time < now - week || time > now + 3600000) continue;
-    url.hash = ''; url.search = '';
-    if (seen.has(url.href)) continue;
-    seen.add(url.href);
-    items.push({ title: item.title.trim(), url: url.href, source: financeNewsSource.name, publishedAt: new Date(time).toISOString() });
+    if (!item.title.trim() || item.title.length > 300 || !Number.isFinite(time) || time < now - week || time > now + 3600000) continue;
+    if (seen.has(url)) continue;
+    seen.add(url);
+    items.push({ title: item.title.trim(), url, source: financeNewsSource.name, publishedAt: new Date(time).toISOString() });
   }
   items.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   return { updatedAt: new Date(data.updatedAt).toISOString(), stale: now - Date.parse(data.updatedAt) > 3 * 3600000, items };

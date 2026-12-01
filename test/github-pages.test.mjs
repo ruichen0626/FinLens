@@ -52,7 +52,7 @@ for (const client of ['web', 'mobile']) test(`Pages ${client}: loads without an 
       const url = new URL(input, base);
       if (url.pathname === `${prefix}public/finance-news.json`) {
         const timestamp = new Date().toISOString();
-        return Promise.resolve(new Response(JSON.stringify({ version: 1, updatedAt: timestamp, items: [{ title: '台積電股價新聞靜態網站測試', url: 'https://www.cna.com.tw/news/afe/202611300001.aspx', publishedAt: timestamp }] }), { headers: { 'Content-Type': 'application/json' } }));
+        return Promise.resolve(new Response(JSON.stringify({ version: 1, updatedAt: timestamp, items: [{ title: '台積電股價新聞靜態網站測試', url: 'https://news.cnyes.com/news/id/202611300001', publishedAt: timestamp, section: '台股' }] }), { headers: { 'Content-Type': 'application/json' } }));
       }
       return nativeFetch(url, init);
     },
@@ -76,8 +76,12 @@ for (const client of ['web', 'mobile']) test(`Pages ${client}: loads without an 
     ({ application } = await import(`../public/${client}/app.js?pages`)); await application.ready;
     assert.ok($('#company-search')); assert.match($('#app').textContent, /靜態網站/);
     input('#company-search', '2330'); assert.equal(dom.window.document.querySelectorAll('.company-card').length, 1);
+    $('#search-form').dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+    await until(() => $('.company-heading h1')?.textContent.includes('2330'));
+    assert.equal(dom.window.location.hash, '#/company/2330');
     if (client === 'web') assert.equal($('.device-link').href, `${base}public/mobile/`);
-    dom.window.location.hash = '/upload'; await until(() => $('#scan-company'));
+    dom.window.location.hash = '/upload'; await until(() => $('#scan-company') || $('#change-company'));
+    if ($('#change-company')) $('#change-company').click();
     input('#scan-company', '2330'); $('[data-select-company="2330"]').click(); $('[data-input-mode="text"]').click();
     input('#report-text', '本公司及子公司合併財務報告，營業收入、應收帳款及現金流量。');
     $('#scan-form').dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
@@ -89,8 +93,8 @@ for (const client of ['web', 'mobile']) test(`Pages ${client}: loads without an 
     await until(() => $('.news-title'));
     assert.equal($('.quote-panel'), null);
     assert.match($('.news-title').textContent, /台積電股價新聞靜態網站測試/);
-    assert.equal($('.news-title').href, 'https://www.cna.com.tw/news/afe/202611300001.aspx');
-    assert.match($('.news-meta').textContent, /中央通訊社/);
+    assert.equal($('.news-title').href, 'https://news.cnyes.com/news/id/202611300001');
+    assert.match($('.news-meta').textContent, /鉅亨網/);
     dom.window.location.hash = '/company/2317';
     await until(() => $('#news-list')?.textContent.includes('尚無鴻海的相關報導'));
     assert.equal($('.news-title'), null);

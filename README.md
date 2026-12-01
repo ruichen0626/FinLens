@@ -37,7 +37,7 @@ Windows 啟動檔使用純 ASCII 內容與 CRLF 換行，避免中文批次指�
 
 ## 可以操作的功能
 
-- 正式台股公司名單搜尋，支援上市／上櫃篩選。
+- 正式台股公司名單搜尋，支援上市／上櫃篩選；輸入完整四位數公司代碼並按 Enter，可直接進入個股研究頁。名稱、部分代碼與不存在的代碼維持搜尋結果。
 - PDF、UTF-8 TXT、貼上文字分析；最大 25 MB。
 - 選擇公司、西元年度與文件類型，自動取得觀測站的中文年度／第四季合併財報 PDF 並分析；雲端版需先啟用下方取檔函式。
 - 原始 SGD 模型在瀏覽器 Web Worker 執行，保持原始權重、分數與分類門檻。
@@ -85,7 +85,7 @@ node server.mjs
 
 ## 金融新聞與模型
 
-研究工作台新增「金融新聞」，依發布時間顯示中央通訊社近 7 天的最新 20 則金融報導。來源為[中央社金融分類](https://www.cna.com.tw/list/abk.aspx)的標題清單，以及官方 RSS 中標題明確提及銀行、保險、證券、股匯市、利率、理財或金融政策等主題的報導；排除一般科技、產業消息與彩券開獎。公司研究頁再依公司名稱或明確證券代號篩選最近 5 則；來源內沒有相關報導時顯示提示，並提供「查看金融新聞」連結。網站不再提供股價行情區塊。每則新聞包含標題、來源、發布時間與原文連結，不保存新聞全文或圖片；原文在來源網站閱讀。[中央通訊社 RSS 與使用規範](https://www.cna.com.tw/about/rss.aspx)
+研究工作台的「金融新聞」改用[鉅亨網台股新聞 RSS](https://news.cnyes.com/rss/v1/news/category/tw_stock)，依發布時間顯示近 7 天的最新 20 則報導。公司研究頁依公司名稱或明確證券代號篩選最近 5 則，來源內沒有相關報導時顯示提示，並提供「查看金融新聞」連結。新聞標示鉅亨網來源、發布時間與原文連結，不保存新聞全文或圖片；原文在[鉅亨網](https://news.cnyes.com/news/cat/tw_stock)閱讀。網站不再提供股價行情區塊。
 
 `.github/workflows/pages.yml` 在程式更新、手動執行及每半小時排程時更新金融新聞清單，並發布到原本的 GitHub Pages 網址。新聞資料於部署時產生，頁面會顯示實際擷取時間及文章發布時間。若來源暫時不可用，保留先前快照與時間標示；新聞失敗不影響財報分析。GitHub 的排程可能延後，長期無活動時也可能停用，可在 Actions 手動重新執行。
 
@@ -124,7 +124,7 @@ public/paths.js           支援 GitHub Pages repository 子路徑的資源位�
 public/ui.js              介面工具與 SVG 圖示
 public/companies.json     官方公司名單快照
 public/news.js            新聞讀取、公司相關性及日期檢查
-public/finance-news.json  中央通訊社金融分類與 RSS 金融新聞快照
+public/finance-news.json  鉅亨網台股 RSS 新聞快照
 public/model/             原始 SGD 模型與解釋程式
 public/vendor/pdfjs/      本機 PDF.js 與其授權文件
 test/                     模型、API、資料隔離與 DOM 互動測試
