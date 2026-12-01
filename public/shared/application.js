@@ -120,8 +120,14 @@ async function runScan(event) {
     analysisReturnPath = returnPath;
     state.busy = false; navigate('/analysis');
   } catch (error) {
-    state.busy = false;
-    if ($('scan-error')) { $('scan-error').textContent = error.message; $('scan-fields').disabled = false; $('scan-progress').hidden = true; $('run-scan').innerHTML = icon('scan', 18) + '重新分析'; }
+    const mopsFailure = state.busy && d.mode === 'mops'; state.busy = false;
+    if ($('scan-error')) {
+      $('scan-error').textContent = error.message; $('scan-fields').disabled = false; $('scan-progress').hidden = true; $('run-scan').innerHTML = icon('scan', 18) + '重新分析';
+      if (mopsFailure) {
+        $('scan-error').insertAdjacentHTML('beforeend', `<div class="error-actions"><a class="btn btn-small" href="${esc(mopsSearchURL(d.company.code, d.year))}" target="_blank" rel="noopener noreferrer">開啟觀測站原始資料 ${icon('chevron', 12)}</a>${button('改用上傳檔案', 'upload', 'btn-small', 'type="button" id="mops-upload-fallback"')}</div>`);
+        on('mops-upload-fallback', 'click', () => { draft.mode = 'file'; render(); $('drop-zone')?.focus(); });
+      }
+    }
     else toast(error.message);
   }
 }

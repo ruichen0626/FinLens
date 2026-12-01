@@ -75,6 +75,8 @@ label.field-label{display:block;font-size:.8rem;font-weight:500;margin-bottom:9p
 .form-help{font-size:.74rem;color:var(--muted);line-height:1.9;margin-top:9px}
 .error-box{font-size:.8rem;color:var(--risk);background:var(--risk-light);border-radius:6px;padding:12px 14px;line-height:1.9;margin:15px 0}
 .error-box:empty{display:none}
+.error-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.error-actions .btn{min-height:44px;white-space:normal;text-align:center}
 .scan-layout{margin-top:28px;min-width:0}
 .scan-panel{padding:27px;min-width:0}
 .scan-panel-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px}

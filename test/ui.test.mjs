@@ -78,6 +78,9 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
     submit('#scan-form'); await until(() => $('#scan-error')?.textContent.includes('尚未找到'), 'missing MOPS report');
     assert.equal(mopsRequest.searchParams.get('year'), '2024'); assert.equal(mopsRequest.searchParams.get('type'), 'q4');
     assert.equal($('#report-year').value, '2024'); assert.equal($('#scan-fields').disabled, false);
+    assert.ok($('#scan-error a').href.startsWith('https://doc.twse.com.tw/'));
+    $('#mops-upload-fallback').click();
+    assert.ok($('[data-input-mode="file"].active')); assert.equal($('#report-year').value, '2024'); assert.equal($('#report-kind').value, 'q4'); assert.match($('.selected-company').textContent, /台積電/);
     input('#report-year', '2025', 'change'); input('#report-kind', 'annual', 'change');
     $('[data-input-mode="text"]').click(); input('#report-text', '本公司及子公司合併財務報告，營業收入、應收帳款及現金流量。');
     assert.equal($('.scan-aside'), null);

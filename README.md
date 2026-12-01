@@ -56,7 +56,7 @@ Windows 啟動檔使用純 ASCII 內容與 CRLF 換行，避免中文批次指�
 
 本機 Node.js 版已包含 `/api/mops-report`。GitHub Pages 版需在既有 Supabase 專案部署一次免費 Edge Function；完整程式與操作步驟在 [supabase/MOPS-部署說明.md](supabase/MOPS-部署說明.md)。部署只需要貼上已打包的 [supabase/mops-report-dashboard.ts](supabase/mops-report-dashboard.ts)，不需要修改資料表或提供管理金鑰。來源：使用者指定的[公開資訊觀測站財務報告書](https://mopsov.twse.com.tw/mops/web/t57sb01_q1)。
 
-取檔服務只允許觀測站的固定文件來源，驗證 PDF、限制 25 MB，並暫存清單 10 分鐘以減少重複查詢；不保存 PDF 到 Storage 或會員資料庫。原始模型、分數與摘要保存方式保持一致，JSON 匯出會包含本次觀測站來源。
+取檔服務只允許觀測站的固定文件來源，驗證 PDF、限制 25 MB，並暫存清單 10 分鐘以減少重複查詢。版本 2 在清單、下載連結與 PDF 下載階段分別處理逾時及暫時性錯誤，每階段最多嘗試 2 次；函式總等待上限 110 秒，瀏覽器總等待上限 140 秒，包含本文傳輸停住的情況。有效的同站 PDF 轉址經驗證後才跟隨。瀏覽器與函式執行個體分別將成功 PDF 暫存於記憶體最多 5 分鐘、2 份、合計 32 MB，不寫入 Storage、瀏覽器持久儲存或會員資料庫。失敗時可開啟觀測站原始資料或切換上傳，保留已選公司、年度及類型。原始模型、分數與摘要保存方式保持一致，JSON 匯出會包含本次觀測站來源。既有雲端專案需依 [版本 2 更新步驟](supabase/MOPS-部署說明.md)重新部署函式。
 
 ## 手機版
 

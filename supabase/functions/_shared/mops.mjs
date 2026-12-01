@@ -3,8 +3,12 @@ export const MOPS_SOURCE = 'https://mopsov.twse.com.tw/mops/web/t57sb01_q1';
 export const MOPS_DOCUMENTS = 'https://doc.twse.com.tw/server-java/t57sb01';
 export const MAX_REPORT_BYTES = 25 * 1024 * 1024;
 const cache = new Map();
+const pdfCache = new Map();
+let pdfCacheBytes = 0;
+export const MOPS_FETCH_POLICY = Object.freeze({ totalMs: 110000, timeouts: { list: 12000, prepare: 20000, download: 60000 }, maxAttempts: 2, retryDelayMs: 800 });
+const stageLabels = { list: '查詢財報清單', prepare: '取得 PDF 下載連結', download: '下載 PDF' };
 export class MopsError extends Error {
-  constructor(message, status = 502, code = 'MOPS_UNAVAILABLE') { super(message); this.status = status; this.code = code; }
+  constructor(message, status = 502, code = 'MOPS_UNAVAILABLE', details = {}) { super(message); this.status = status; this.code = code; Object.assign(this, details); }
 }
 const text = html => html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/\s+/g, ' ').trim();
 export function validateMopsQuery(params) {
@@ -41,85 +45,198 @@ export function parseMopsReports(html, query) {
   }
   return reports.sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt) || a.filename.localeCompare(b.filename));
 }
-async function readLimited(response, limit) {
-  if (Number(response.headers.get('content-length')) > limit) { await response.body?.cancel(); throw new MopsError('檔案超過允許大小，請改用較小的財報文件。', 413, 'REPORT_TOO_LARGE'); }
-  const reader = response.body?.getReader(); if (!reader) throw new MopsError('觀測站回傳空白內容。');
-  const chunks = []; let total = 0;
+function aborted(signal) {
+  return signal.reason instanceof Error ? signal.reason : new DOMException('Operation cancelled', 'AbortError');
+}
+function withAbort(promise, signal) {
+  const work = Promise.resolve(promise);
+  if (signal.aborted) { work.catch(() => {}); return Promise.reject(aborted(signal)); }
+  return new Promise((resolve, reject) => {
+    const stop = () => { signal.removeEventListener('abort', stop); reject(aborted(signal)); };
+    signal.addEventListener('abort', stop, { once: true });
+    work.then(value => { signal.removeEventListener('abort', stop); resolve(value); }, error => { signal.removeEventListener('abort', stop); reject(error); });
+  });
+}
+async function delay(ms, signal) {
+  let timer;
+  try { await withAbort(new Promise(resolve => { timer = setTimeout(resolve, ms); }), signal); }
+  finally { clearTimeout(timer); }
+}
+async function withOperation(options, operation) {
+  if (options.context) return operation(options.context);
+  const policy = { ...MOPS_FETCH_POLICY, ...options.policy, timeouts: { ...MOPS_FETCH_POLICY.timeouts, ...options.policy?.timeouts } };
+  policy.maxAttempts = Math.min(2, Math.max(1, policy.maxAttempts));
+  const deadline = new AbortController();
+  const timer = setTimeout(() => deadline.abort(new DOMException('Total timeout', 'TimeoutError')), policy.totalMs);
+  const context = { policy, signal: options.signal ? AbortSignal.any([options.signal, deadline.signal]) : deadline.signal, externalSignal: options.signal, deadlineSignal: deadline.signal, logger: options.logger || console };
+  try { return await operation(context); }
+  finally { clearTimeout(timer); }
+}
+function stageError(error, stage, context, attemptSignal, attempts) {
+  const label = stageLabels[stage];
+  if (context.externalSignal?.aborted) return new MopsError('已取消取得財報。', 499, 'MOPS_CANCELLED', { stage, attempts, retryable: false });
+  if (context.deadlineSignal.aborted) return new MopsError('取得財報已達等待上限，請稍後重試，或從觀測站下載後上傳分析。', 504, 'MOPS_TOTAL_TIMEOUT', { stage, attempts, retryable: true });
+  if (attemptSignal.aborted) return new MopsError(label + '逾時，請稍後重試，或從觀測站下載後上傳分析。', 504, 'MOPS_' + stage.toUpperCase() + '_TIMEOUT', { stage, attempts, retryable: true });
+  if (error instanceof MopsError) { error.stage ||= stage; error.attempts = attempts; error.retryable ??= false; return error; }
+  return new MopsError(label + '時連線中斷，請稍後重試，或從觀測站下載後上傳分析。', 502, 'MOPS_' + stage.toUpperCase() + '_CONNECTION', { stage, attempts, retryable: true, causeCode: error.cause?.code || error.code });
+}
+async function atStage(stage, context, operation) {
+  for (let attempt = 1; attempt <= context.policy.maxAttempts; attempt++) {
+    const timeout = new AbortController();
+    const timer = setTimeout(() => timeout.abort(new DOMException('Stage timeout', 'TimeoutError')), context.policy.timeouts[stage]);
+    const signal = AbortSignal.any([context.signal, timeout.signal]);
+    try { return await withAbort(Promise.resolve().then(() => operation(signal)), signal); }
+    catch (error) {
+      const failure = stageError(error, stage, context, signal, attempt);
+      if (!failure.retryable || context.signal.aborted || attempt >= context.policy.maxAttempts) throw failure;
+      context.logger.warn?.(JSON.stringify({ event: 'mops_retry', stage, attempt, code: failure.code, upstreamStatus: failure.upstreamStatus }));
+    } finally { clearTimeout(timer); timeout.abort(); }
+    try { await delay(context.policy.retryDelayMs * attempt, context.signal); }
+    catch (error) { throw stageError(error, stage, context, context.signal, attempt); }
+  }
+}
+function cancelBody(response) { response.body?.cancel().catch(() => {}); }
+async function readLimited(response, limit, signal) {
+  if (Number(response.headers.get('content-length')) > limit) { cancelBody(response); throw new MopsError('檔案超過允許大小，請改用較小的財報文件。', 413, 'REPORT_TOO_LARGE'); }
+  const reader = response.body?.getReader(); if (!reader) throw new MopsError('觀測站回傳空白內容。', 502, 'MOPS_EMPTY_RESPONSE', { retryable: true });
+  const chunks = []; let total = 0; let complete = false;
   try {
     for (;;) {
-      const { done, value } = await reader.read(); if (done) break;
+      const { done, value } = await withAbort(reader.read(), signal); if (done) { complete = true; break; }
       total += value.byteLength;
-      if (total > limit) { await reader.cancel(); throw new MopsError('回傳內容超過允許大小，請改用上傳檔案。', 413, 'REPORT_TOO_LARGE'); }
+      if (total > limit) throw new MopsError('回傳內容超過允許大小，請改用上傳檔案。', 413, 'REPORT_TOO_LARGE');
       chunks.push(value);
     }
-  } finally { reader.releaseLock(); }
+  } finally {
+    if (complete) reader.releaseLock();
+    else reader.cancel().catch(() => {}).finally(() => { try { reader.releaseLock(); } catch {} });
+  }
   const bytes = new Uint8Array(total); let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
   return bytes;
 }
-async function officialFetch(url, fetcher, signal) {
-  const target = new URL(url);
-  if (target.origin !== 'https://doc.twse.com.tw' || !(target.pathname === '/server-java/t57sb01' || /^\/pdf\/[a-zA-Z0-9_.-]+\.pdf$/.test(target.pathname))) throw new MopsError('觀測站回傳不支援的下載網址。');
-  const response = await fetcher(target.href, { redirect: 'error', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(45000)]) : AbortSignal.timeout(45000), headers: { 'User-Agent': 'FinLens/1.0 (+https://github.com/ruichen0626/FinLens)', Accept: 'text/html,application/pdf' } });
-  if (!response.ok) { await response.body?.cancel(); throw new MopsError(`觀測站暫時無法提供檔案（${response.status}），請稍後重試。`); }
-  return response;
+function officialURL(value, filename) {
+  let target; try { target = new URL(value); } catch { throw new MopsError('觀測站回傳不支援的下載網址。', 502, 'MOPS_INVALID_LINK'); }
+  const isPage = target.pathname === '/server-java/t57sb01';
+  const isPDF = /^\/pdf\/[a-zA-Z0-9_.-]+\.pdf$/.test(target.pathname) && (!filename || target.pathname.startsWith('/pdf/' + filename.slice(0, -4) + '_'));
+  if (target.origin !== 'https://doc.twse.com.tw' || target.username || target.password || (!isPage && !isPDF)) throw new MopsError('觀測站回傳不支援的下載網址。', 502, 'MOPS_INVALID_LINK');
+  return target;
 }
-async function officialHTML(url, fetcher, signal) {
-  const response = await officialFetch(url, fetcher, signal);
-  return new TextDecoder(/big5/i.test(response.headers.get('content-type') || '') ? 'big5' : 'utf-8').decode(await readLimited(response, 2 * 1024 * 1024));
-}
-export async function getMopsReports(query, { fetcher = fetch, signal, useCache = true } = {}) {
-  const key = `${query.company}:${query.year}:${query.type}`; const cached = useCache && cache.get(key);
-  if (cached && cached.expires > Date.now()) return cached.reports;
-  const html = await officialHTML(mopsQueryURL(query), fetcher, signal); const reports = parseMopsReports(html, query);
-  if (!reports.length && !/查無|尚無|無此|查詢無資料|電子資料查詢作業/.test(text(html))) throw new MopsError('觀測站目前無法查詢，請稍後重試。');
-  if (useCache && reports.length) {
-    if (cache.size >= 100) cache.delete(cache.keys().next().value);
-    cache.set(key, { reports, expires: Date.now() + 10 * 60000 });
+async function officialBytes(url, { fetcher, signal, limit, filename, stage }) {
+  let target = officialURL(url, filename);
+  for (let redirects = 0; redirects <= 2; redirects++) {
+    const response = await withAbort(Promise.resolve().then(() => fetcher(target.href, { redirect: 'manual', signal, headers: { 'User-Agent': 'FinLens/1.0 (+https://github.com/ruichen0626/FinLens)', Accept: 'text/html,application/pdf' } })).then(response => {
+      if (signal.aborted) { cancelBody(response); throw aborted(signal); }
+      return response;
+    }), signal);
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers.get('location'); cancelBody(response);
+      if (!location || redirects === 2) throw new MopsError('觀測站下載連結轉址異常，請稍後重試。', 502, 'MOPS_INVALID_LINK');
+      target = officialURL(new URL(location, target).href, filename); continue;
+    }
+    if (!response.ok) {
+      cancelBody(response);
+      const retryable = [408, 500, 502, 503, 504].includes(response.status);
+      throw new MopsError(stageLabels[stage] + '時觀測站回應異常（' + response.status + '），請稍後再試。', response.status === 429 ? 429 : 502, 'MOPS_UPSTREAM_HTTP', { upstreamStatus: response.status, retryable });
+    }
+    return { bytes: await readLimited(response, limit, signal), contentType: response.headers.get('content-type') || '' };
   }
-  return reports;
 }
-export async function getMopsPDF(query, { fetcher = fetch, signal, filename, useCache = true } = {}) {
-  const reports = await getMopsReports(query, { fetcher, signal, useCache });
-  const report = filename ? reports.find(item => item.filename === filename) : reports[0];
-  if (!report) throw new MopsError(`尚未找到 ${query.company} 的 ${query.year} 年中文年度合併財報，該年度可能尚未申報。`, 404, 'REPORT_NOT_FOUND');
-  if (report.bytes > MAX_REPORT_BYTES) throw new MopsError('財報檔案超過 25 MB，請改用較小的文件。', 413, 'REPORT_TOO_LARGE');
-  const html = await officialHTML(report.sourceUrl, fetcher, signal); let downloadURL;
-  for (const match of html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)) {
-    const url = new URL(match[1].replaceAll('&amp;', '&'), MOPS_DOCUMENTS); const stem = report.filename.slice(0, -4);
-    if (url.origin === 'https://doc.twse.com.tw' && url.pathname.startsWith(`/pdf/${stem}_`) && /^\/pdf\/[a-zA-Z0-9_.-]+\.pdf$/.test(url.pathname)) { downloadURL = url.href; break; }
+const decodeHTML = result => new TextDecoder(/big5/i.test(result.contentType) ? 'big5' : 'utf-8').decode(result.bytes);
+const isPDF = bytes => new TextDecoder().decode(bytes.subarray(0, 5)) === '%PDF-';
+function cachedPDF(key) {
+  const cached = pdfCache.get(key);
+  if (!cached) return null;
+  pdfCache.delete(key);
+  if (cached.expires <= Date.now()) { pdfCacheBytes -= cached.bytes.byteLength; return null; }
+  pdfCache.set(key, cached); return cached.bytes;
+}
+function rememberPDF(key, bytes) {
+  const previous = pdfCache.get(key);
+  if (previous) { pdfCacheBytes -= previous.bytes.byteLength; pdfCache.delete(key); }
+  while (pdfCache.size && (pdfCache.size >= 2 || pdfCacheBytes + bytes.byteLength > 32 * 1024 * 1024)) {
+    const oldest = pdfCache.keys().next().value;
+    pdfCacheBytes -= pdfCache.get(oldest).bytes.byteLength; pdfCache.delete(oldest);
   }
-  if (!downloadURL) throw new MopsError('觀測站尚未提供有效的 PDF 下載連結，請稍後重試。');
-  const response = await officialFetch(downloadURL, fetcher, signal); const bytes = await readLimited(response, MAX_REPORT_BYTES);
-  if (new TextDecoder().decode(bytes.subarray(0, 5)) !== '%PDF-') throw new MopsError('觀測站回傳的內容不是 PDF，請稍後重試。');
-  return { report, bytes };
+  pdfCache.set(key, { bytes, expires: Date.now() + 5 * 60000 }); pdfCacheBytes += bytes.byteLength;
 }
-export function createMopsHandler({ fetcher = fetch, allowedOrigins = ['https://ruichen0626.github.io'], useCache = true } = {}) {
+export async function getMopsReports(query, options = {}) {
+  return withOperation(options, async context => {
+    const { fetcher = fetch, useCache = true } = options;
+    const key = [query.company, query.year, query.type].join(':'); const cached = useCache && cache.get(key);
+    if (cached && cached.expires > Date.now()) return cached.reports;
+    const reports = await atStage('list', context, async signal => {
+      const html = decodeHTML(await officialBytes(mopsQueryURL(query), { fetcher, signal, limit: 2 * 1024 * 1024, stage: 'list' }));
+      const reports = parseMopsReports(html, query);
+      if (!reports.length && !/查無|尚無|無此|查詢無資料|電子資料查詢作業/.test(text(html))) throw new MopsError('觀測站目前無法查詢財報清單，請稍後重試。', 502, 'MOPS_LIST_INVALID', { retryable: true });
+      return reports;
+    });
+    if (useCache && reports.length) {
+      if (cache.size >= 100) cache.delete(cache.keys().next().value);
+      cache.set(key, { reports, expires: Date.now() + 10 * 60000 });
+    }
+    return reports;
+  });
+}
+export async function getMopsPDF(query, options = {}) {
+  return withOperation(options, async context => {
+    const { fetcher = fetch, filename, useCache = true } = options;
+    const reports = await getMopsReports(query, { ...options, context });
+    const report = filename ? reports.find(item => item.filename === filename) : reports[0];
+    if (!report) throw new MopsError('尚未找到 ' + query.company + ' 的 ' + query.year + ' 年中文年度合併財報，該年度可能尚未申報。', 404, 'REPORT_NOT_FOUND');
+    if (report.bytes > MAX_REPORT_BYTES) throw new MopsError('財報檔案超過 25 MB，請改用較小的文件。', 413, 'REPORT_TOO_LARGE');
+    const key = [query.company, query.year, report.filename, report.uploadedAt, report.bytes].join(':');
+    const cached = useCache && cachedPDF(key);
+    if (cached) return { report, bytes: cached, cacheHit: true };
+    const prepared = await atStage('prepare', context, async signal => {
+      const result = await officialBytes(report.sourceUrl, { fetcher, signal, limit: MAX_REPORT_BYTES, filename: report.filename, stage: 'prepare' });
+      if (isPDF(result.bytes)) return { bytes: result.bytes };
+      const html = decodeHTML(result);
+      for (const match of html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)) {
+        let url; try { url = new URL(match[1].replaceAll('&amp;', '&'), MOPS_DOCUMENTS); } catch { continue; }
+        if (url.origin === 'https://doc.twse.com.tw' && url.pathname.startsWith('/pdf/' + report.filename.slice(0, -4) + '_') && /^\/pdf\/[a-zA-Z0-9_.-]+\.pdf$/.test(url.pathname)) return { url: url.href };
+      }
+      throw new MopsError('觀測站尚未提供有效的 PDF 下載連結，請稍後重試。', 502, 'MOPS_PREPARE_INVALID', { retryable: true });
+    });
+    const bytes = prepared.bytes || await atStage('download', context, async signal => {
+      const result = await officialBytes(prepared.url, { fetcher, signal, limit: MAX_REPORT_BYTES, filename: report.filename, stage: 'download' });
+      if (!isPDF(result.bytes)) throw new MopsError('觀測站回傳的內容不是 PDF，請稍後重試。', 502, 'MOPS_DOWNLOAD_INVALID', { retryable: true });
+      return result.bytes;
+    });
+    if (useCache) rememberPDF(key, bytes);
+    return { report, bytes, cacheHit: false };
+  });
+}
+export function createMopsHandler({ fetcher = fetch, allowedOrigins = ['https://ruichen0626.github.io'], useCache = true, policy, logger = console } = {}) {
   const visitors = new Map();
   return async request => {
     const origin = request.headers.get('origin');
     const allowed = !origin || allowedOrigins.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-    const headers = { 'Cache-Control': 'no-store', Vary: 'Origin', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': 'apikey, authorization, content-type, x-client-info', 'Access-Control-Expose-Headers': 'X-Finlens-Filename, X-Finlens-Source, X-Finlens-Uploaded-At', ...(allowed && origin ? { 'Access-Control-Allow-Origin': origin } : {}) };
+    const requestId = crypto.randomUUID();
+    const headers = { 'Cache-Control': 'no-store', Vary: 'Origin', 'X-Finlens-Request-Id': requestId, 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': 'apikey, authorization, content-type, x-client-info', 'Access-Control-Expose-Headers': 'X-Finlens-Filename, X-Finlens-Source, X-Finlens-Uploaded-At, X-Finlens-Cache, X-Finlens-Request-Id', ...(allowed && origin ? { 'Access-Control-Allow-Origin': origin } : {}) };
     const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' } });
-    if (!allowed) return json({ error: '此來源無法讀取財報。', code: 'ORIGIN_NOT_ALLOWED' }, 403);
+    if (!allowed) return json({ error: '此來源無法讀取財報。', code: 'ORIGIN_NOT_ALLOWED', version: 2 }, 403);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-    if (request.method !== 'GET') return json({ error: '請使用 GET 查詢財報。', code: 'METHOD_NOT_ALLOWED' }, 405);
+    if (request.method !== 'GET') return json({ error: '請使用 GET 查詢財報。', code: 'METHOD_NOT_ALLOWED', version: 2 }, 405);
     const url = new URL(request.url);
-    if (url.searchParams.get('action') === 'health') return json({ ok: true, service: 'finlens-mops-report', version: 1 });
+    if (url.searchParams.get('action') === 'health') return json({ ok: true, service: 'finlens-mops-report', version: 2 });
+    let query;
     try {
-      const query = validateMopsQuery(url.searchParams); const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
+      query = validateMopsQuery(url.searchParams); const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
       const visit = visitors.get(ip); const now = Date.now();
       if (visit && visit.reset > now && visit.count >= 12) throw new MopsError('查詢次數較多，請稍候一分鐘再試。', 429, 'RATE_LIMITED');
       if (visitors.size >= 1000) visitors.delete(visitors.keys().next().value);
       visitors.set(ip, !visit || visit.reset <= now ? { reset: now + 60000, count: 1 } : { ...visit, count: visit.count + 1 });
       const action = url.searchParams.get('action') || 'file';
-      if (action === 'list') return json({ company: query.company, year: query.year, type: query.type, source: MOPS_SOURCE, reports: await getMopsReports(query, { fetcher, signal: request.signal, useCache }) });
+      const options = { fetcher, signal: request.signal, useCache, policy, logger };
+      if (action === 'list') return json({ company: query.company, year: query.year, type: query.type, source: MOPS_SOURCE, reports: await getMopsReports(query, options), version: 2 });
       if (action !== 'file') throw new MopsError('不支援的財報查詢方式。', 400, 'INVALID_QUERY');
-      const { report, bytes } = await getMopsPDF(query, { fetcher, signal: request.signal, filename: url.searchParams.get('filename') || undefined, useCache });
-      return new Response(bytes, { headers: { ...headers, 'Content-Type': 'application/pdf', 'Content-Length': String(bytes.byteLength), 'Content-Disposition': `inline; filename="${report.filename}"`, 'X-Finlens-Filename': report.filename, 'X-Finlens-Source': report.sourceUrl, 'X-Finlens-Uploaded-At': report.uploadedAt } });
+      const { report, bytes, cacheHit } = await getMopsPDF(query, { ...options, filename: url.searchParams.get('filename') || undefined });
+      return new Response(bytes, { headers: { ...headers, 'Content-Type': 'application/pdf', 'Content-Length': String(bytes.byteLength), 'Content-Disposition': 'inline; filename="' + report.filename + '"', 'X-Finlens-Filename': report.filename, 'X-Finlens-Source': report.sourceUrl, 'X-Finlens-Uploaded-At': report.uploadedAt, 'X-Finlens-Cache': cacheHit ? 'hit' : 'miss' } });
     } catch (error) {
-      if (error instanceof MopsError) return json({ error: error.message, code: error.code }, error.status);
-      return json({ error: '觀測站連線暫時失敗或逾時，請稍後重試。', code: 'MOPS_UNAVAILABLE' }, 502);
+      const failure = error instanceof MopsError ? error : new MopsError('取檔服務發生非預期錯誤，請稍後再試。', 500, 'MOPS_INTERNAL_ERROR');
+      if (failure.status >= 500) logger.warn?.(JSON.stringify({ event: 'mops_failure', requestId, company: query?.company, year: query?.year, stage: failure.stage, code: failure.code, attempts: failure.attempts, upstreamStatus: failure.upstreamStatus, causeCode: failure.causeCode, error: error.name }));
+      return json({ error: failure.message, code: failure.code, stage: failure.stage, attempts: failure.attempts || 0, retryable: failure.retryable || false, requestId, version: 2 }, failure.status);
     }
   };
 }
