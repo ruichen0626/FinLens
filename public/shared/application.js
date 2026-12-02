@@ -15,6 +15,7 @@ const state = { catalogue: null, user: null, library: { reports: [], watchlist: 
 const cloudBackend = createCloudBackend({ getCompany: code => state.catalogue?.companies.find(company => company.code === code) });
 let draft = newDraft(); let toastTimer; let restoreFocus; let lastRoute = ''; let renderId = 0;
 let newsController;
+let reportController;
 let analysisReturnPath = '/upload';
 const sampleText = '以下為操作示範文字，不是任何公司的實際財報。本公司及子公司合併財務報告依照國際財務報導準則編製，包含資產負債表、綜合損益表、權益變動表及現金流量表。營業收入與應收帳款依會計政策認列，存貨按成本與淨變現價值孰低衡量。財務報告使用之重大會計估計與判斷，包含關係人交易、資產減損及收入認列。管理階層持續評估營運風險與內部控制，相關資訊請參閱財務報表附註。';
 
@@ -62,7 +63,7 @@ function bindHome() {
 }
 
 function scannerView(selectCompany = true) {
-  return `<div class="scan-layout"><section class="surface scan-panel"><div class="scan-panel-header"><h2 class="section-title">${icon('file', 18)}分析財報</h2>${button('SGD 模型', 'info', 'model-info-trigger', 'type="button" id="show-model-info" aria-haspopup="dialog" aria-label="查看本次分析使用的模型"')}</div><form id="scan-form"><fieldset id="scan-fields" style="border:0;padding:0;margin:0;min-width:0" ${state.busy ? 'disabled' : ''}>${selectCompany ? `<div class="field"><label class="field-label" for="scan-company">研究公司</label>${draft.company ? `<div class="selected-company"><span>${esc(draft.company.name)} <span class="mono">${esc(draft.company.code)}</span> · ${esc(draft.company.market)}</span>${button('更換', '', 'btn-ghost btn-small', 'type="button" id="change-company"')}</div>` : `<input id="scan-company" class="form-control" autocomplete="off" placeholder="搜尋公司名稱或股票代碼"><div id="scan-suggestions" class="search-suggestions" hidden></div>`}</div>` : ''}<div class="form-grid"><div class="field"><label class="field-label" for="report-year">西元財報年度</label><select id="report-year" class="form-control" required>${[...new Set([...Array.from({ length: currentYear - 1999 }, (_, i) => currentYear - i), draft.year])].sort((a, b) => b - a).map(year => `<option value="${year}" ${year === draft.year ? 'selected' : ''}>${year} 年</option>`).join('')}</select></div><div class="field"><label class="field-label" for="report-kind">文件類型</label><select class="form-control" id="report-kind"><option value="annual" ${draft.kind === 'annual' ? 'selected' : ''}>年度合併財報</option><option value="q4" ${draft.kind === 'q4' ? 'selected' : ''}>第四季合併財報</option></select></div></div><div class="mode-tabs" role="group" aria-label="文件輸入方式">${[['mops', 'file', '觀測站財報'], ['file', 'upload', '上傳檔案'], ['text', 'copy', '貼上文字']].map(([mode, name, title]) => `<button type="button" class="mode-tab ${draft.mode === mode ? 'active' : ''}" data-input-mode="${mode}" aria-pressed="${draft.mode === mode}">${icon(name, 16)}${title}</button>`).join('')}</div>${draft.mode === 'mops' ? mopsInputView() : draft.mode === 'file' ? `<input type="file" id="report-file" accept=".pdf,.txt" hidden aria-label="選擇財報檔案"><div class="upload-zone" id="drop-zone" role="button" tabindex="0" aria-label="選擇或拖入財報檔案"><span class="upload-icon">${icon('upload', 27)}</span><strong id="file-title">${esc(draft.file?.name || '選擇檔案，或拖曳至此處')}</strong><span class="small">文字型 PDF / UTF-8 TXT · 最大 25 MB</span></div><div class="file-meta" id="file-meta">${draft.file ? `<span>${(draft.file.size / 1024 / 1024).toFixed(2)} MB</span>${button('移除檔案', 'close', 'btn-ghost btn-small', 'type="button" id="remove-file"')}` : ''}</div>` : `<textarea id="report-text" class="form-control" rows="9" placeholder="貼上完整的年度或第四季合併財報文字…" aria-label="財報文字">${esc(draft.text)}</textarea>`}<p class="form-help">${draft.mode === 'mops' ? '系統將取得所選公司與年度的中文合併財報。年度財報對應觀測站的第四季。' : '掃描式 PDF 請先完成 OCR。文件只在本次瀏覽器工作階段中處理。'}</p>${draft.demo ? '<div class="sample-notice">目前為操作示範文字，並非這間公司的真實財報；分數由 SGD 模型即時計算。</div>' : ''}<div class="scan-confirm"><span>分析前確認</span><p id="scan-confirm">${esc(draft.company ? `${draft.company.name} ${draft.company.code}` : '尚未選擇公司')} · ${draft.year} 年 · ${draft.kind === 'annual' ? '年度' : '第四季'}合併財報</p></div><div id="scan-error" class="error-box" role="alert"></div>${button(draft.mode === 'mops' ? '取得財報並分析' : '開始財報分析', 'scan', 'btn-primary btn-wide scan-button', 'type="submit" id="run-scan"')}<button type="button" class="text-btn" id="try-sample" style="margin:13px auto 0;display:flex">使用示範文字體驗</button></fieldset></form><div id="scan-progress" class="progress-wrap" role="status" hidden><span id="scan-stage">正在讀取文件…</span><div class="progress-line"></div></div></section></div>`;
+  return `<div class="scan-layout"><section class="surface scan-panel"><div class="scan-panel-header"><h2 class="section-title">${icon('file', 18)}分析財報</h2>${button('SGD 模型', 'info', 'model-info-trigger', 'type="button" id="show-model-info" aria-haspopup="dialog" aria-label="查看本次分析使用的模型"')}</div><form id="scan-form"><fieldset id="scan-fields" style="border:0;padding:0;margin:0;min-width:0" ${state.busy ? 'disabled' : ''}>${selectCompany ? `<div class="field"><label class="field-label" for="scan-company">研究公司</label>${draft.company ? `<div class="selected-company"><span>${esc(draft.company.name)} <span class="mono">${esc(draft.company.code)}</span> · ${esc(draft.company.market)}</span>${button('更換', '', 'btn-ghost btn-small', 'type="button" id="change-company"')}</div>` : `<input id="scan-company" class="form-control" autocomplete="off" placeholder="搜尋公司名稱或股票代碼"><div id="scan-suggestions" class="search-suggestions" hidden></div>`}</div>` : ''}<div class="form-grid"><div class="field"><label class="field-label" for="report-year">西元財報年度</label><select id="report-year" class="form-control" required>${[...new Set([...Array.from({ length: currentYear - 1999 }, (_, i) => currentYear - i), draft.year])].sort((a, b) => b - a).map(year => `<option value="${year}" ${year === draft.year ? 'selected' : ''}>${year} 年</option>`).join('')}</select></div><div class="field"><label class="field-label" for="report-kind">文件類型</label><select class="form-control" id="report-kind"><option value="annual" ${draft.kind === 'annual' ? 'selected' : ''}>年度合併財報</option><option value="q4" ${draft.kind === 'q4' ? 'selected' : ''}>第四季合併財報</option></select></div></div><div class="mode-tabs" role="group" aria-label="文件輸入方式">${[['mops', 'file', '觀測站財報'], ['file', 'upload', '上傳檔案'], ['text', 'copy', '貼上文字']].map(([mode, name, title]) => `<button type="button" class="mode-tab ${draft.mode === mode ? 'active' : ''}" data-input-mode="${mode}" aria-pressed="${draft.mode === mode}">${icon(name, 16)}${title}</button>`).join('')}</div>${draft.mode === 'mops' ? mopsInputView() : draft.mode === 'file' ? `<input type="file" id="report-file" accept=".pdf,.txt" hidden aria-label="選擇財報檔案"><div class="upload-zone" id="drop-zone" role="button" tabindex="0" aria-label="選擇或拖入財報檔案"><span class="upload-icon">${icon('upload', 27)}</span><strong id="file-title">${esc(draft.file?.name || '選擇檔案，或拖曳至此處')}</strong><span class="small">文字型 PDF / UTF-8 TXT · 最大 25 MB</span></div><div class="file-meta" id="file-meta">${draft.file ? `<span>${(draft.file.size / 1024 / 1024).toFixed(2)} MB</span>${button('移除檔案', 'close', 'btn-ghost btn-small', 'type="button" id="remove-file"')}` : ''}</div>` : `<textarea id="report-text" class="form-control" rows="9" placeholder="貼上完整的年度或第四季合併財報文字…" aria-label="財報文字">${esc(draft.text)}</textarea>`}<p class="form-help">${draft.mode === 'mops' ? '系統將取得所選公司與年度的中文合併財報。年度財報對應觀測站的第四季。' : '掃描式 PDF 請先完成 OCR。文件只在本次瀏覽器工作階段中處理。'}</p>${draft.demo ? '<div class="sample-notice">目前為操作示範文字，並非這間公司的真實財報；分數由 SGD 模型即時計算。</div>' : ''}<div class="scan-confirm"><span>分析前確認</span><p id="scan-confirm">${esc(draft.company ? `${draft.company.name} ${draft.company.code}` : '尚未選擇公司')} · ${draft.year} 年 · ${draft.kind === 'annual' ? '年度' : '第四季'}合併財報</p></div><div id="scan-error" class="error-box" role="alert"></div>${button(draft.mode === 'mops' ? '取得財報並分析' : '開始財報分析', 'scan', 'btn-primary btn-wide scan-button', 'type="submit" id="run-scan"')}<button type="button" class="text-btn" id="try-sample" style="margin:13px auto 0;display:flex">使用示範文字體驗</button></fieldset></form><div id="scan-progress" class="progress-wrap" role="status" hidden><span id="scan-stage">正在讀取文件…</span><div class="progress-line"></div>${button('取消下載', '', 'btn-ghost btn-small', 'type="button" id="cancel-report" hidden')}</div></section></div>`;
 }
 
 function mopsInputView() {
@@ -73,6 +74,7 @@ function openModelInfo() {
 }
 function updateConfirm() { if ($('scan-confirm')) $('scan-confirm').textContent = `${draft.company ? `${draft.company.name} ${draft.company.code}` : '尚未選擇公司'} · ${draft.year} 年 · ${draft.kind === 'annual' ? '年度' : '第四季'}合併財報`; if ($('mops-source-link')) $('mops-source-link').href = mopsSearchURL(draft.company?.code, draft.year); }
 function bindScanner() {
+  on('cancel-report', 'click', () => { reportController?.abort(); if ($('cancel-report')) $('cancel-report').disabled = true; });
   on('show-model-info', 'click', openModelInfo);
   on('report-year', 'change', e => { draft.year = Number(e.target.value); updateConfirm(); });
   on('report-kind', 'change', e => { draft.kind = e.target.value; updateConfirm(); });
@@ -103,7 +105,7 @@ async function runScan(event) {
   event.preventDefault(); if (state.busy) return;
   draft.year = Number($('report-year').value); draft.kind = $('report-kind').value;
   if ($('report-text')) draft.text = $('report-text').value;
-  const d = { ...draft }; const returnPath = route(); const errorEl = $('scan-error'); errorEl.textContent = '';
+  const d = { ...draft }; const returnPath = route(); const errorEl = $('scan-error'); errorEl.textContent = ''; const controller = new AbortController();
   try {
     if (!d.company) throw new Error('請先搜尋並選擇研究公司。');
     if (!Number.isInteger(d.year) || d.year < 1900 || d.year > 2100) throw new Error('請輸入有效的西元財報年度。');
@@ -112,7 +114,10 @@ async function runScan(event) {
     if (d.mode === 'text' && new TextEncoder().encode(d.text).length > MAX_BYTES) throw new Error('文字內容超過 25 MB。');
     state.busy = true; $('scan-fields').disabled = true; $('scan-progress').hidden = false; $('run-scan').textContent = '正在分析…';
     const started = performance.now();
-    const remote = d.mode === 'mops' ? await fetchMopsReport({ company: d.company.code, year: d.year, type: d.kind }, { onProgress: message => { if ($('scan-stage')) $('scan-stage').textContent = message; } }) : null;
+    reportController = d.mode === 'mops' ? controller : null;
+    if ($('cancel-report')) { $('cancel-report').hidden = d.mode !== 'mops'; $('cancel-report').disabled = false; }
+    const remote = d.mode === 'mops' ? await fetchMopsReport({ company: d.company.code, year: d.year, type: d.kind }, { signal: controller.signal, onProgress: message => { if ($('scan-stage')) $('scan-stage').textContent = message; } }) : null;
+    if ($('cancel-report')) $('cancel-report').hidden = true;
     const file = remote?.file || d.file;
     const doc = d.mode !== 'text' ? await readDocument(file) : { text: d.text, hash: await hashBytes(new TextEncoder().encode(d.text)), pages: [] };
     const result = await analyzeText(doc.text, message => { if ($('scan-stage')) $('scan-stage').textContent = message; });
@@ -120,7 +125,7 @@ async function runScan(event) {
     analysisReturnPath = returnPath;
     state.busy = false; navigate('/analysis');
   } catch (error) {
-    const mopsFailure = state.busy && d.mode === 'mops'; state.busy = false;
+    const mopsFailure = state.busy && d.mode === 'mops' && error.code !== 'MOPS_CANCELLED'; state.busy = false;
     if ($('scan-error')) {
       $('scan-error').textContent = error.message; $('scan-fields').disabled = false; $('scan-progress').hidden = true; $('run-scan').innerHTML = icon('scan', 18) + '重新分析';
       if (mopsFailure) {
@@ -129,7 +134,7 @@ async function runScan(event) {
       }
     }
     else toast(error.message);
-  }
+  } finally { if (reportController === controller) reportController = null; }
 }
 
 function companyView(company) {

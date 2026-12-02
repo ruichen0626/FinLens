@@ -1,14 +1,14 @@
 # 啟用觀測站自動取檔
 
-## 重新部署原始取檔版本
+## 更新已部署的取檔函式（版本 3）
 
-取檔來源與前後端流程已恢復為最初版本 `bf6bd37`；僅恢復取檔相關檔案，網站其他更新保留。
+開啟既有的 [mops-report 函式](https://supabase.com/dashboard/project/rvpxpxcxrfksnjgrcknm/functions/mops-report)，進入 Code／編輯器，將 `index.ts` 全部替換成[版本 3 單檔程式](https://raw.githubusercontent.com/ruichen0626/FinLens/main/supabase/mops-report-dashboard.ts?v=3)，按 **Deploy updates**。Verify JWT 維持關閉。健康檢查應顯示 `version: 3`、`partBytes: 65536`。
 
-如果已經建立 `mops-report`，開啟 [這個函式](https://supabase.com/dashboard/project/rvpxpxcxrfksnjgrcknm/functions/mops-report)，進入 Code／編輯器，將 `index.ts` 全部替換成[原始版單檔程式](https://raw.githubusercontent.com/ruichen0626/FinLens/main/supabase/mops-report-dashboard.ts?v=original-1)，按 **Deploy updates**。Verify JWT 維持關閉。部署後健康檢查會回傳 `version: 1`；這表示已套用原始程式，不代表上游 PDF 一定能下載完成。
+舊版一次下載完整 PDF，遇到原站傳輸緩慢容易逾時。新版先核對公司、年度、中文合併財報與申報版本，再取得固定的原站 PDF 路徑，以 64 KiB 小分段下載；瀏覽器最多同時請求 2 段，顯示已下載百分比與大小。只重試失敗的一段（最多 3 次），不會重抓已完成部分。每段函式總等待上限 50 秒，PDF 傳輸上限 20 秒；瀏覽器整份下載總等待上限 15 分鐘，包含本文停住的情況，也支援取消。小分段會增加函式呼叫次數，但不需要新增付費主機或資料表。
 
-原始流程依序取得公司與年度的中文合併財報清單、原站提供的 PDF 下載連結，再一次下載完整 PDF。每次來源連線等待上限 45 秒，瀏覽器取檔等待上限 110 秒，不加入分段下載或自動重試。恢復此版本方便與最初成功下載時的行為比對；若來源現在傳輸緩慢或中斷，舊版仍可能逾時。
+每段必須回傳 HTTP 206、正確的 Content-Range、總位元組數與相同 ETag／Last-Modified，並再次核對清單的檔名、申報時間與大小；只接受固定觀測站上的對應 PDF 路徑。原站拒絕連線、限制速率、取消、檔案版本或內容範圍不符時，不會把部分 PDF 交給模型。全部收齊後，才交由既有 PDF.js 擷取文字、計算原始檔 SHA-256 並執行原始 SGD 模型。
 
-財報 PDF 不寫入 Supabase 資料庫或 Storage，只在取檔服務與瀏覽器記憶體處理。25 MB 是單份文件的大小限制，超過時會顯示檔案過大的訊息；「等待上限」則是下載連線逾時，兩者不同。清單暫存 10 分鐘以減少重複查詢。
+財報 PDF 不寫入 Supabase 資料庫或 Storage，也不寫入 localStorage 或 IndexedDB。25 MB 是單份文件大小限制；成功 PDF 在瀏覽器記憶體保留最多 5 分鐘、2 份、合計 32 MB，清單暫存 10 分鐘。服務仍保留原有整份 PDF API 供舊版客戶端使用，該路徑的下載限制不因分段流程改變。來源暫時不可用時仍會顯示錯誤，並可保留選項改用上傳。
 
 ## 首次建立函式
 

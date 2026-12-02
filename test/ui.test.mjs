@@ -12,13 +12,14 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
   const oldDescriptors = new Map(); let cookie = '';
   const nativeFetch = globalThis.fetch;
   let failNews = false; let newsRequests = 0;
-  let mopsRequest;
+  let mopsRequest; let hangMops = false;
   const workers = new Set();
   const globals = { window: dom.window, document: dom.window.document, navigator: dom.window.navigator, location: dom.window.location,
     ResizeObserver: class { observe() {} disconnect() {} },
     fetch: async (input, init = {}) => {
       if (new URL(input, base).pathname === '/api/mops-report') {
         mopsRequest = new URL(input, base);
+        if (hangMops) return new Promise(() => {});
         return Response.json({ error: '尚未找到所選年度財報', code: 'REPORT_NOT_FOUND' }, { status: 404 });
       }
       if (new URL(input, base).pathname === '/finance-news.json') {
@@ -75,7 +76,10 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
     assert.ok($('[data-input-mode="mops"].active')); assert.equal($('#run-scan').textContent, '取得財報並分析');
     input('#report-year', '2024', 'change'); input('#report-kind', 'q4', 'change');
     assert.equal(new URL($('#mops-source-link').href).searchParams.get('year'), '113');
-    submit('#scan-form'); await until(() => $('#scan-error')?.textContent.includes('尚未找到'), 'missing MOPS report');
+    hangMops = true; submit('#scan-form'); await until(() => $('#cancel-report') && !$('#cancel-report').hidden, 'cancel download button');
+    $('#cancel-report').click(); await until(() => $('#scan-error')?.textContent.includes('已取消'), 'cancel MOPS download');
+    assert.equal($('#scan-fields').disabled, false); assert.equal($('#scan-progress').hidden, true); assert.equal($('#mops-upload-fallback'), null);
+    hangMops = false; submit('#scan-form'); await until(() => $('#scan-error')?.textContent.includes('尚未找到'), 'missing MOPS report');
     assert.equal(mopsRequest.searchParams.get('year'), '2024'); assert.equal(mopsRequest.searchParams.get('type'), 'q4');
     assert.equal($('#report-year').value, '2024'); assert.equal($('#scan-fields').disabled, false);
     assert.ok($('#scan-error a').href.startsWith('https://doc.twse.com.tw/'));
