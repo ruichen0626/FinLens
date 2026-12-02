@@ -100,8 +100,6 @@ label.field-label{font-size:.76rem}
 .result-metadata p{font-size:.72rem}
 .result-actions{gap:9px;margin-bottom:25px}
 .result-actions .btn{font-size:.75rem;padding:9px 12px}
-.features-grid{grid-template-columns:1fr;gap:15px}
-.feature-panel{padding:18px}
 .result-file{font-size:.72rem}
 .profile-form{padding:21px}
 .profile-summary p{font-size:.73rem}
