@@ -29,6 +29,7 @@ test('MOPS selects the exact year, company and Chinese consolidated annual repor
   assert.equal(reports[0].uploadedAt, '2026-02-26T09:23:30.000Z');
   assert.equal(reports[0].bytes, 1024);
   assert.equal(new URL(mopsSearchURL('2330', 2025)).searchParams.get('year'), '114');
+  assert.equal(new URL(mopsSearchURL('2886', 2025)).searchParams.get('check2858'), 'Y');
   assert.throws(() => validateMopsQuery(new URLSearchParams({ company: 'https://example.com', year: '2025', type: 'annual' })), /有效/);
   assert.throws(() => validateMopsQuery(new URLSearchParams({ company: '2330', year: '114', type: 'annual' })), /有效/);
 });
@@ -38,6 +39,7 @@ test('MOPS follows the official intermediate page, checks the PDF and never subs
   const result = await getMopsPDF(query, { fetcher, useCache: false });
   assert.equal(calls.length, 3);
   assert.equal(calls[0].searchParams.get('year'), '114'); assert.equal(calls[0].searchParams.get('mtype'), 'A');
+  assert.equal(calls[0].searchParams.get('check2858'), 'Y');
   assert.equal(result.report.filename, filename); assert.deepEqual(result.bytes, pdf);
   const wrong = upstream({ html: listing.replaceAll('202504_2330_AI1.pdf', '202404_2330_AI1.pdf') });
   await assert.rejects(() => getMopsPDF(query, { fetcher: wrong.fetcher, useCache: false }), error => error.code === 'REPORT_NOT_FOUND');
@@ -51,6 +53,17 @@ test('MOPS follows the official intermediate page, checks the PDF and never subs
   assert.equal(oversized.calls.length, 1);
 });
 
+test('pre-IFRS parent-subsidiary consolidated reports use the requested company, year and quarter', () => {
+  const older = validateMopsQuery(new URLSearchParams({ company: '2408', year: '2011', type: 'annual' }));
+  const olderRow = (name, label) => '<tr><td>' + label + '</td><td>readfile2("A","2408","' + name + '")</td><td>336,865</td><td>101/03/27 13:58:37</td></tr>';
+  const html = olderRow('201104_2408_A01.pdf', '母公司財報') + olderRow('201104_2408_A02.pdf', '母子公司合併報表') + olderRow('201104_2408_A03.pdf', '英文版母子公司合併報表') + olderRow('201103_2408_A02.pdf', '母子公司合併報表') + olderRow('201004_2408_A02.pdf', '母子公司合併報表');
+  const reports = parseMopsReports(html, older);
+  assert.equal(older.rocYear, 100);
+  assert.deepEqual(reports.map(report => report.filename), ['201104_2408_A02.pdf']);
+  assert.equal(reports[0].bytes, 336865);
+  for (const label of ['合併財務報表', '母子合併報表', 'IFRSs合併財報']) assert.equal(parseMopsReports(olderRow('201104_2408_A02.pdf', label), older).length, 1);
+});
+
 test('the single-file Dashboard deployment starts and responds without a database or secrets', async () => {
   const code = await readFile(new URL('../supabase/mops-report-dashboard.ts', import.meta.url), 'utf8');
   const oldDeno = Object.getOwnPropertyDescriptor(globalThis, 'Deno'); let handler;
@@ -58,7 +71,7 @@ test('the single-file Dashboard deployment starts and responds without a databas
   try {
     await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
     const response = await handler(new Request('https://example.supabase.co/functions/v1/mops-report?action=health'));
-    assert.equal(response.status, 200); const health = await response.json(); assert.equal(health.service, 'finlens-mops-report'); assert.equal(health.version, 3); assert.equal(health.partBytes, 65536);
+    assert.equal(response.status, 200); const health = await response.json(); assert.equal(health.service, 'finlens-mops-report'); assert.equal(health.version, 3); assert.equal(health.revision, 2); assert.equal(health.partBytes, 65536);
   } finally { if (oldDeno) Object.defineProperty(globalThis, 'Deno', oldDeno); else delete globalThis.Deno; }
 });
 

@@ -1,9 +1,132 @@
+// supabase/functions/_shared/mops-range-transport.mjs
+var MAX_HEADER_BYTES = 32768;
+var MAX_PART_BYTES = 65536;
+var protocolError = () => Object.assign(new Error("Unexpected MOPS range transport response"), { code: "MOPS_RANGE_PROTOCOL" });
+function abortable(promise, signal) {
+  const work = Promise.resolve(promise);
+  if (signal.aborted) {
+    work.catch(() => {
+    });
+    return Promise.reject(signal.reason);
+  }
+  return new Promise((resolve, reject) => {
+    const stop = () => {
+      signal.removeEventListener("abort", stop);
+      reject(signal.reason);
+    };
+    signal.addEventListener("abort", stop, { once: true });
+    work.then((value) => {
+      signal.removeEventListener("abort", stop);
+      resolve(value);
+    }, (error) => {
+      signal.removeEventListener("abort", stop);
+      reject(error);
+    });
+  });
+}
+function headerBoundary(bytes) {
+  for (let i = 0; i + 3 < bytes.length; i++) if (bytes[i] === 13 && bytes[i + 1] === 10 && bytes[i + 2] === 13 && bytes[i + 3] === 10) return i;
+  return -1;
+}
+async function fetchRangePreservingCase(input, init, { connectTls = globalThis.Deno?.connectTls } = {}) {
+  const url = new URL(input);
+  const requestHeaders = new Headers(init.headers);
+  const range = requestHeaders.get("range") || "";
+  const parts = range.match(/^bytes=(\d{1,8})-(\d{1,8})$/);
+  const expected = parts ? Number(parts[2]) - Number(parts[1]) + 1 : 0;
+  if (url.origin !== "https://doc.twse.com.tw" || url.username || url.password || url.search || url.hash || !/^\/pdf\/[a-zA-Z0-9_.-]+\.pdf$/.test(url.pathname) || expected < 1 || expected > MAX_PART_BYTES || typeof connectTls !== "function") throw protocolError();
+  const signal = init.signal || new AbortController().signal;
+  const close = (connection2) => {
+    try {
+      connection2?.close();
+    } catch {
+    }
+  };
+  const connection = await abortable(Promise.resolve().then(() => connectTls({ hostname: "doc.twse.com.tw", port: 443, alpnProtocols: ["http/1.1"] })).then((value) => {
+    if (signal.aborted) {
+      close(value);
+      throw signal.reason;
+    }
+    return value;
+  }), signal);
+  const stop = () => close(connection);
+  signal.addEventListener("abort", stop, { once: true });
+  try {
+    const fields = [
+      "GET " + url.pathname + " HTTP/1.1",
+      "Host: doc.twse.com.tw",
+      "Range: " + range,
+      "Accept: application/pdf",
+      "Accept-Encoding: identity",
+      "User-Agent: FinLens/1.0 (+https://github.com/ruichen0626/FinLens)",
+      "Connection: close"
+    ];
+    for (const name of ["Referer", "If-Range"]) {
+      const value = requestHeaders.get(name);
+      if (value) {
+        if (/[^\x20-\x7e]/.test(value)) throw protocolError();
+        fields.push(name + ": " + value);
+      }
+    }
+    const outgoing = new TextEncoder().encode(fields.join("\r\n") + "\r\n\r\n");
+    let written = 0;
+    while (written < outgoing.length) {
+      const n = await abortable(connection.write(outgoing.subarray(written)), signal);
+      if (!Number.isInteger(n) || n < 1) throw new TypeError("MOPS socket closed while sending request");
+      written += n;
+    }
+    let accumulated = new Uint8Array();
+    let boundary = -1;
+    while (boundary < 0) {
+      const buffer = new Uint8Array(16384);
+      const n = await abortable(connection.read(buffer), signal);
+      if (n === null || n < 1) throw new TypeError("MOPS socket closed before response headers");
+      const combined = new Uint8Array(accumulated.length + n);
+      combined.set(accumulated);
+      combined.set(buffer.subarray(0, n), accumulated.length);
+      accumulated = combined;
+      boundary = headerBoundary(accumulated);
+      if (boundary < 0 && accumulated.length > MAX_HEADER_BYTES || boundary > MAX_HEADER_BYTES) throw protocolError();
+    }
+    const lines = new TextDecoder().decode(accumulated.subarray(0, boundary)).split("\r\n");
+    const statusLine = lines.shift().match(/^HTTP\/1\.[01] ([2-5]\d\d)(?: |$)/);
+    if (!statusLine) throw protocolError();
+    const status = Number(statusLine[1]);
+    const headers = new Headers();
+    for (const line of lines) {
+      const at = line.indexOf(":");
+      if (at < 1 || !/^[\w!#$%&'*+.^|~-]+$/.test(line.slice(0, at))) throw protocolError();
+      headers.append(line.slice(0, at), line.slice(at + 1).trim());
+    }
+    if (status !== 206) return new Response(null, { status, headers });
+    const rawLength = headers.get("content-length") || "";
+    if (!/^\d+$/.test(rawLength) || Number(rawLength) !== expected || headers.has("transfer-encoding")) throw protocolError();
+    const body = new Uint8Array(expected);
+    const initial = accumulated.subarray(boundary + 4);
+    if (initial.length > expected) throw protocolError();
+    body.set(initial);
+    let received = initial.length;
+    while (received < expected) {
+      const buffer = new Uint8Array(Math.min(16384, expected - received));
+      const n = await abortable(connection.read(buffer), signal);
+      if (n === null || n < 1) throw new TypeError("MOPS socket closed before the complete range");
+      body.set(buffer.subarray(0, n), received);
+      received += n;
+    }
+    return new Response(body, { status, headers });
+  } finally {
+    signal.removeEventListener("abort", stop);
+    close(connection);
+  }
+}
+
 // supabase/functions/_shared/mops.mjs
 var MOPS_SOURCE = "https://mopsov.twse.com.tw/mops/web/t57sb01_q1";
 var MOPS_DOCUMENTS = "https://doc.twse.com.tw/server-java/t57sb01";
 var MAX_REPORT_BYTES = 25 * 1024 * 1024;
 var MOPS_PART_BYTES = 64 * 1024;
 var MOPS_VERSION = 3;
+var MOPS_REVISION = 2;
 var cache = /* @__PURE__ */ new Map();
 var pdfCache = /* @__PURE__ */ new Map();
 var pdfCacheBytes = 0;
@@ -17,6 +140,15 @@ var MopsError = class extends Error {
     Object.assign(this, details);
   }
 };
+async function fetchMopsSource(url, init) {
+  if (typeof globalThis.Deno?.connectTls !== "function" || !init.headers?.Range) return fetch(url, init);
+  try {
+    return await fetchRangePreservingCase(url, init);
+  } catch (error) {
+    if (error.code === "MOPS_RANGE_PROTOCOL") throw new MopsError("觀測站分段傳輸格式異常，請重新取得財報。", 502, error.code, { retryable: false });
+    throw error;
+  }
+}
 var text = (html) => html.replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/gi, "&").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/\s+/g, " ").trim();
 function validateMopsQuery(params) {
   const company = params.get("company") || "";
@@ -29,7 +161,7 @@ function validateMopsQuery(params) {
 }
 function mopsQueryURL(query) {
   const url = new URL(MOPS_DOCUMENTS);
-  url.search = new URLSearchParams({ step: "1", colorchg: "1", co_id: query.company, year: String(query.rocYear), seamon: "", mtype: "A" });
+  url.search = new URLSearchParams({ step: "1", colorchg: "1", co_id: query.company, year: String(query.rocYear), seamon: "", mtype: "A", check2858: "Y" });
   return url.href;
 }
 function mopsDocumentURL(company, filename) {
@@ -46,7 +178,7 @@ function parseMopsReports(html, query) {
     const filename = call[2];
     const parts = filename.match(/^(\d{4})(0[1-4])_(\d{4,6})_([A-Z0-9]+)\.pdf$/i);
     const description = text(row[1]);
-    if (!parts || Number(parts[1]) !== query.year || Number(parts[2]) !== query.quarter || parts[3] !== query.company || !/合併財報|合併財務報告/.test(description) || /英文|英語|English/i.test(description) || seen.has(filename)) continue;
+    if (!parts || Number(parts[1]) !== query.year || Number(parts[2]) !== query.quarter || parts[3] !== query.company || !/合併(?:財報|財務(?:報告|報表)|報表)/.test(description) || /英文|英語|English/i.test(description) || seen.has(filename)) continue;
     const cells = [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((cell) => text(cell[1]));
     const fileCell = cells.findIndex((cell) => cell.includes(filename));
     const size = fileCell >= 0 ? Number(cells[fileCell + 1]?.replaceAll(",", "")) : 0;
@@ -254,7 +386,7 @@ function rememberPDF(key, bytes) {
 }
 async function getMopsReports(query, options = {}) {
   return withOperation(options, async (context) => {
-    const { fetcher = fetch, useCache = true } = options;
+    const { fetcher = fetchMopsSource, useCache = true } = options;
     const key = [query.company, query.year, query.type].join(":");
     const cached = useCache && cache.get(key);
     if (cached && cached.expires > Date.now()) return cached.reports;
@@ -273,7 +405,7 @@ async function getMopsReports(query, options = {}) {
 }
 async function getMopsPDF(query, options = {}) {
   return withOperation(options, async (context) => {
-    const { fetcher = fetch, filename, useCache = true } = options;
+    const { fetcher = fetchMopsSource, filename, useCache = true } = options;
     const reports = await getMopsReports(query, { ...options, context });
     const report = filename ? reports.find((item) => item.filename === filename) : reports[0];
     if (!report) throw new MopsError("尚未找到 " + query.company + " 的 " + query.year + " 年中文年度合併財報，該年度可能尚未申報。", 404, "REPORT_NOT_FOUND");
@@ -317,7 +449,7 @@ function invalidRange() {
 }
 async function readRange(url, report, start, end, expected, options, signal) {
   const validator = expected?.etag && !expected.etag.startsWith("W/") ? expected.etag : expected?.lastModified;
-  const response = await officialResponse(url, { fetcher: options.fetcher || fetch, signal, filename: report.filename, stage: "download", headers: {
+  const response = await officialResponse(url, { fetcher: options.fetcher || fetchMopsSource, signal, filename: report.filename, stage: "download", headers: {
     Range: `bytes=${start}-${end}`,
     "Accept-Encoding": "identity",
     Connection: "close",
@@ -342,7 +474,7 @@ async function getMopsManifest(query, options = {}) {
   return withOperation(options, async (context) => {
     const report = await selectedReport(query, options, context);
     const path = await atStage("prepare", context, async (signal) => {
-      const result = await officialBytes(report.sourceUrl, { fetcher: options.fetcher || fetch, signal, limit: 2 * 1024 * 1024, filename: report.filename, stage: "prepare" });
+      const result = await officialBytes(report.sourceUrl, { fetcher: options.fetcher || fetchMopsSource, signal, limit: 2 * 1024 * 1024, filename: report.filename, stage: "prepare" });
       for (const match of decodeHTML(result).matchAll(/href\s*=\s*["']([^"']+)["']/gi)) {
         let target;
         try {
@@ -376,7 +508,7 @@ async function getMopsPart(query, params, options = {}) {
     return { ...part, report, start, end };
   });
 }
-function createMopsHandler({ fetcher = fetch, allowedOrigins = ["https://ruichen0626.github.io"], useCache = true, policy, logger = console } = {}) {
+function createMopsHandler({ fetcher = fetchMopsSource, allowedOrigins = ["https://ruichen0626.github.io"], useCache = true, policy, logger = console } = {}) {
   const visitors = /* @__PURE__ */ new Map();
   return async (request) => {
     const origin = request.headers.get("origin");
@@ -388,7 +520,7 @@ function createMopsHandler({ fetcher = fetch, allowedOrigins = ["https://ruichen
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (request.method !== "GET") return json({ error: "請使用 GET 查詢財報。", code: "METHOD_NOT_ALLOWED", version: MOPS_VERSION }, 405);
     const url = new URL(request.url);
-    if (url.searchParams.get("action") === "health") return json({ ok: true, service: "finlens-mops-report", version: MOPS_VERSION, partBytes: MOPS_PART_BYTES });
+    if (url.searchParams.get("action") === "health") return json({ ok: true, service: "finlens-mops-report", version: MOPS_VERSION, revision: MOPS_REVISION, partBytes: MOPS_PART_BYTES, rangeTransport: typeof globalThis.Deno?.connectTls === "function" ? "http1-preserve-case" : "fetch" });
     let query;
     try {
       query = validateMopsQuery(url.searchParams);

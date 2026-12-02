@@ -56,7 +56,7 @@ Windows 啟動檔使用純 ASCII 內容與 CRLF 換行，避免中文批次指�
 
 本機 Node.js 版已包含 `/api/mops-report`。GitHub Pages 版需在既有 Supabase 專案部署一次免費 Edge Function；完整程式與操作步驟在 [supabase/MOPS-部署說明.md](supabase/MOPS-部署說明.md)。部署只需要貼上已打包的 [supabase/mops-report-dashboard.ts](supabase/mops-report-dashboard.ts)，不需要修改資料表或提供管理金鑰。來源：使用者指定的[公開資訊觀測站財務報告書](https://mopsov.twse.com.tw/mops/web/t57sb01_q1)。
 
-取檔版本 3 使用 64 KiB 小分段下載，同時最多 2 段。瀏覽器顯示已下載百分比與大小，中斷時只重試失敗的一段（最多 3 次），不必從頭下載。函式逐段核對原站路徑、公司年度、申報版本、HTTP Content-Range、總大小、ETag 與 Last-Modified，收齊整份 PDF 才進行文字擷取、SHA-256 與原始模型分析。每段函式最多等待 50 秒，其中 PDF 傳輸最多 20 秒；瀏覽器總等待上限 15 分鐘，支援取消。來源若拒絕存取、限制速率或變更檔案版本，會停止並顯示原因。保留 25 MB 單檔限制與清單 10 分鐘記憶體快取；成功 PDF 僅在瀏覽器記憶體保留最多 5 分鐘、2 份、合計 32 MB，不寫入資料庫、Storage 或瀏覽器持久儲存。既有 Supabase 專案需依 [版本 3 部署步驟](supabase/MOPS-部署說明.md)更新取檔函式。
+取檔版本 3 修正 2 支援舊制母子公司合併報表及金控母公司選擇頁，Deno 以固定來源 HTTPS 連線保留原站要求的 Range 標頭格式。取檔使用 64 KiB 小分段下載，同時最多 2 段。瀏覽器顯示已下載百分比與大小，中斷時只重試失敗的一段（最多 3 次），不必從頭下載。函式逐段核對原站路徑、公司年度、申報版本、HTTP Content-Range、總大小、ETag 與 Last-Modified，收齊整份 PDF 才進行文字擷取、SHA-256 與原始模型分析。每段函式最多等待 50 秒，其中 PDF 傳輸最多 20 秒；瀏覽器總等待上限 15 分鐘，支援取消。來源若拒絕存取、限制速率或變更檔案版本，會停止並顯示原因。保留 25 MB 單檔限制與清單 10 分鐘記憶體快取；成功 PDF 僅在瀏覽器記憶體保留最多 5 分鐘、2 份、合計 32 MB，不寫入資料庫、Storage 或瀏覽器持久儲存。既有 Supabase 專案需依 [版本 3 部署步驟](supabase/MOPS-部署說明.md)更新取檔函式。
 
 ## 手機版
 

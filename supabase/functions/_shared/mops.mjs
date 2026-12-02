@@ -1,9 +1,11 @@
+import { fetchRangePreservingCase } from './mops-range-transport.mjs';
 // Shared by Node and Supabase. Callers choose a company/year, never a proxy URL.
 export const MOPS_SOURCE = 'https://mopsov.twse.com.tw/mops/web/t57sb01_q1';
 export const MOPS_DOCUMENTS = 'https://doc.twse.com.tw/server-java/t57sb01';
 export const MAX_REPORT_BYTES = 25 * 1024 * 1024;
 export const MOPS_PART_BYTES = 64 * 1024;
 export const MOPS_VERSION = 3;
+export const MOPS_REVISION = 2;
 const cache = new Map();
 const pdfCache = new Map();
 let pdfCacheBytes = 0;
@@ -11,6 +13,14 @@ export const MOPS_FETCH_POLICY = Object.freeze({ totalMs: 110000, timeouts: { li
 const stageLabels = { list: '查詢財報清單', prepare: '取得 PDF 下載連結', download: '下載 PDF' };
 export class MopsError extends Error {
   constructor(message, status = 502, code = 'MOPS_UNAVAILABLE', details = {}) { super(message); this.status = status; this.code = code; Object.assign(this, details); }
+}
+export async function fetchMopsSource(url, init) {
+  if (typeof globalThis.Deno?.connectTls !== 'function' || !init.headers?.Range) return fetch(url, init);
+  try { return await fetchRangePreservingCase(url, init); }
+  catch (error) {
+    if (error.code === 'MOPS_RANGE_PROTOCOL') throw new MopsError('觀測站分段傳輸格式異常，請重新取得財報。', 502, error.code, { retryable: false });
+    throw error;
+  }
 }
 const text = html => html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/\s+/g, ' ').trim();
 export function validateMopsQuery(params) {
@@ -21,7 +31,7 @@ export function validateMopsQuery(params) {
 }
 export function mopsQueryURL(query) {
   const url = new URL(MOPS_DOCUMENTS);
-  url.search = new URLSearchParams({ step: '1', colorchg: '1', co_id: query.company, year: String(query.rocYear), seamon: '', mtype: 'A' });
+  url.search = new URLSearchParams({ step: '1', colorchg: '1', co_id: query.company, year: String(query.rocYear), seamon: '', mtype: 'A', check2858: 'Y' });
   return url.href;
 }
 export function mopsDocumentURL(company, filename) {
@@ -36,7 +46,7 @@ export function parseMopsReports(html, query) {
     if (!call || call[1] !== query.company) continue;
     const filename = call[2]; const parts = filename.match(/^(\d{4})(0[1-4])_(\d{4,6})_([A-Z0-9]+)\.pdf$/i);
     const description = text(row[1]);
-    if (!parts || Number(parts[1]) !== query.year || Number(parts[2]) !== query.quarter || parts[3] !== query.company || !/合併財報|合併財務報告/.test(description) || /英文|英語|English/i.test(description) || seen.has(filename)) continue;
+    if (!parts || Number(parts[1]) !== query.year || Number(parts[2]) !== query.quarter || parts[3] !== query.company || !/合併(?:財報|財務(?:報告|報表)|報表)/.test(description) || /英文|英語|English/i.test(description) || seen.has(filename)) continue;
     const cells = [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(cell => text(cell[1]));
     const fileCell = cells.findIndex(cell => cell.includes(filename)); const size = fileCell >= 0 ? Number(cells[fileCell + 1]?.replaceAll(',', '')) : 0;
     const date = description.match(/(\d{2,3})\/(\d{2})\/(\d{2})\s+(\d{2}:\d{2}:\d{2})/);
@@ -168,7 +178,7 @@ function rememberPDF(key, bytes) {
 }
 export async function getMopsReports(query, options = {}) {
   return withOperation(options, async context => {
-    const { fetcher = fetch, useCache = true } = options;
+    const { fetcher = fetchMopsSource, useCache = true } = options;
     const key = [query.company, query.year, query.type].join(':'); const cached = useCache && cache.get(key);
     if (cached && cached.expires > Date.now()) return cached.reports;
     const reports = await atStage('list', context, async signal => {
@@ -186,7 +196,7 @@ export async function getMopsReports(query, options = {}) {
 }
 export async function getMopsPDF(query, options = {}) {
   return withOperation(options, async context => {
-    const { fetcher = fetch, filename, useCache = true } = options;
+    const { fetcher = fetchMopsSource, filename, useCache = true } = options;
     const reports = await getMopsReports(query, { ...options, context });
     const report = filename ? reports.find(item => item.filename === filename) : reports[0];
     if (!report) throw new MopsError('尚未找到 ' + query.company + ' 的 ' + query.year + ' 年中文年度合併財報，該年度可能尚未申報。', 404, 'REPORT_NOT_FOUND');
@@ -223,7 +233,7 @@ async function selectedReport(query, options, context, filename) {
 function invalidRange() { return new MopsError('財報分段資料不完整或版本已變更，請重新取得財報。', 502, 'MOPS_RANGE_INVALID'); }
 async function readRange(url, report, start, end, expected, options, signal) {
   const validator = expected?.etag && !expected.etag.startsWith('W/') ? expected.etag : expected?.lastModified;
-  const response = await officialResponse(url, { fetcher: options.fetcher || fetch, signal, filename: report.filename, stage: 'download', headers: {
+  const response = await officialResponse(url, { fetcher: options.fetcher || fetchMopsSource, signal, filename: report.filename, stage: 'download', headers: {
     Range: `bytes=${start}-${end}`, 'Accept-Encoding': 'identity', Connection: 'close', Referer: report.sourceUrl, ...(validator ? { 'If-Range': validator } : {})
   } });
   const range = response.headers.get('content-range')?.match(/^bytes (\d+)-(\d+)\/(\d+)$/);
@@ -243,7 +253,7 @@ export async function getMopsManifest(query, options = {}) {
   return withOperation(options, async context => {
     const report = await selectedReport(query, options, context);
     const path = await atStage('prepare', context, async signal => {
-      const result = await officialBytes(report.sourceUrl, { fetcher: options.fetcher || fetch, signal, limit: 2 * 1024 * 1024, filename: report.filename, stage: 'prepare' });
+      const result = await officialBytes(report.sourceUrl, { fetcher: options.fetcher || fetchMopsSource, signal, limit: 2 * 1024 * 1024, filename: report.filename, stage: 'prepare' });
       for (const match of decodeHTML(result).matchAll(/href\s*=\s*["']([^"']+)["']/gi)) {
         let target; try { target = officialURL(new URL(match[1].replaceAll('&amp;', '&'), MOPS_DOCUMENTS).href, report.filename); } catch { continue; }
         if (target.pathname.startsWith('/pdf/')) return target.pathname;
@@ -269,7 +279,7 @@ export async function getMopsPart(query, params, options = {}) {
     return { ...part, report, start, end };
   });
 }
-export function createMopsHandler({ fetcher = fetch, allowedOrigins = ['https://ruichen0626.github.io'], useCache = true, policy, logger = console } = {}) {
+export function createMopsHandler({ fetcher = fetchMopsSource, allowedOrigins = ['https://ruichen0626.github.io'], useCache = true, policy, logger = console } = {}) {
   const visitors = new Map();
   return async request => {
     const origin = request.headers.get('origin');
@@ -281,7 +291,7 @@ export function createMopsHandler({ fetcher = fetch, allowedOrigins = ['https://
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (request.method !== 'GET') return json({ error: '請使用 GET 查詢財報。', code: 'METHOD_NOT_ALLOWED', version: MOPS_VERSION }, 405);
     const url = new URL(request.url);
-    if (url.searchParams.get('action') === 'health') return json({ ok: true, service: 'finlens-mops-report', version: MOPS_VERSION, partBytes: MOPS_PART_BYTES });
+    if (url.searchParams.get('action') === 'health') return json({ ok: true, service: 'finlens-mops-report', version: MOPS_VERSION, revision: MOPS_REVISION, partBytes: MOPS_PART_BYTES, rangeTransport: typeof globalThis.Deno?.connectTls === 'function' ? 'http1-preserve-case' : 'fetch' });
     let query;
     try {
       query = validateMopsQuery(url.searchParams); const action = url.searchParams.get('action') || 'file';

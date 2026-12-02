@@ -1,8 +1,12 @@
 # 啟用觀測站自動取檔
 
-## 更新已部署的取檔函式（版本 3）
+## 更新已部署的取檔函式（版本 3，修正 2）
 
-開啟既有的 [mops-report 函式](https://supabase.com/dashboard/project/rvpxpxcxrfksnjgrcknm/functions/mops-report)，進入 Code／編輯器，將 `index.ts` 全部替換成[版本 3 單檔程式](https://raw.githubusercontent.com/ruichen0626/FinLens/main/supabase/mops-report-dashboard.ts?v=3)，按 **Deploy updates**。Verify JWT 維持關閉。健康檢查應顯示 `version: 3`、`partBytes: 65536`。
+開啟既有的 [mops-report 函式](https://supabase.com/dashboard/project/rvpxpxcxrfksnjgrcknm/functions/mops-report)，進入 Code／編輯器，將 `index.ts` 全部替換成[版本 3 修正 2 單檔程式](https://raw.githubusercontent.com/ruichen0626/FinLens/main/supabase/mops-report-dashboard.ts?v=3-r2)，按 **Deploy updates**。Verify JWT 維持關閉。健康檢查應顯示 `version: 3`、`revision: 2`、`partBytes: 65536`；Supabase 上的 `rangeTransport` 應為 `http1-preserve-case`。
+
+修正 2 處理原站對 `Range` 標頭大小寫的相容性問題。Deno 的 fetch 會將標頭名稱轉成小寫，原站因此回傳整份 PDF。分段傳輸改用只連線固定觀測站的 HTTPS／HTTP/1.1 連線，保留 `Range` 格式，限制回應標頭 32 KiB、本文 64 KiB，並維持逾時、取消、憑證驗證與檔案版本核對；來源拒絕存取或限制速率時仍停止。
+
+此流程適用於所選公司，不限特定代碼。辨識名稱包含「合併財報」、「合併財務報告／報表」、「母子公司合併報表」等舊制名稱，例如南亞科民國 100 年的 `201104_2408_A02.pdf`。金控等有母子公司選擇頁的查詢，會攜帶原站表單的 `check2858=Y`，取得使用者所選公司自己的報表，不改抓子公司或母公司個別財報。
 
 舊版一次下載完整 PDF，遇到原站傳輸緩慢容易逾時。新版先核對公司、年度、中文合併財報與申報版本，再取得固定的原站 PDF 路徑，以 64 KiB 小分段下載；瀏覽器最多同時請求 2 段，顯示已下載百分比與大小。只重試失敗的一段（最多 3 次），不會重抓已完成部分。每段函式總等待上限 50 秒，PDF 傳輸上限 20 秒；瀏覽器整份下載總等待上限 15 分鐘，包含本文停住的情況，也支援取消。小分段會增加函式呼叫次數，但不需要新增付費主機或資料表。
 

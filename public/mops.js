@@ -6,7 +6,7 @@ export const mopsSource = 'https://mopsov.twse.com.tw/mops/web/t57sb01_q1';
 export function mopsSearchURL(company, year) {
   if (!/^\d{4,6}$/.test(company || '') || !Number.isInteger(year) || year < 2000) return mopsSource;
   const url = new URL('https://doc.twse.com.tw/server-java/t57sb01');
-  url.search = new URLSearchParams({ step: '1', colorchg: '1', co_id: company, year: String(year - 1911), seamon: '', mtype: 'A' });
+  url.search = new URLSearchParams({ step: '1', colorchg: '1', co_id: company, year: String(year - 1911), seamon: '', mtype: 'A', check2858: 'Y' });
   return url.href;
 }
 // Only validated public PDFs are retained in this module's memory.
