@@ -1,8 +1,6 @@
-# 財報透鏡 FinLens 獨立版
+# 財報透鏡 FinLens 
 
-要上傳 GitHub？根目錄已附 `index.html`。請先看 [GITHUB-上傳說明.md](GITHUB-上傳說明.md)，將解壓後的內容直接放進 repository 根目錄。GitHub Pages 可執行畫面、搜尋與瀏覽器內的 SGD 掃描；啟用下方的 Supabase 免費方案後，也能使用雲端會員、個人追蹤及分析紀錄。
-
-這是可自行執行的完整專案，不依賴 Lovable。本機版使用 Node.js 與 SQLite；雲端版可選擇 GitHub Pages 搭配 Supabase Free。網頁版與手機版分開實作，各有自己的 HTML、JavaScript 入口、首頁、導覽與 CSS。
+本機版使用 Node.js 與 SQLite；雲端版可選擇 GitHub Pages 搭配 Supabase Free。網頁版與手機版分開實作，各有自己的 HTML、JavaScript 入口、首頁、導覽與 CSS。
 
 | 版本 | 程式資料夾 | Windows 啟動檔 | 預設網址 |
 | --- | --- | --- | --- |
