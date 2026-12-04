@@ -111,7 +111,7 @@ label.field-label{font-size:.76rem}
 #toast{bottom:calc(85px + env(safe-area-inset-bottom));font-size:.77rem}
 
 /* The mobile client has its own home and navigation, even when opened on a desktop. */
-body { background: #e6eef2; }
+body { background: #e9dfd1; }
 #app { max-width: 480px; min-height: 100dvh; margin: 0 auto; background: var(--bg); box-shadow: 0 0 50px #183d4c08; }
 .mobile-app { min-height: 100dvh; margin: 0; }
 .mobile-topbar { padding-top: env(safe-area-inset-top); height: calc(68px + env(safe-area-inset-top)); }

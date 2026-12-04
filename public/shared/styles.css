@@ -1,6 +1,6 @@
 /* Shared controls, report fragments, accessibility and print styles. */
 @layer base {
-  :root{--navy:#102d3b;--navy-light:#1d3b49;--ink:#203944;--teal:#168775;--teal-light:#e8f6f1;--muted:#6b7f8c;--border:#e1e8ec;--bg:#f4f7f9;--white:#fff;--risk:#bb4d42;--risk-light:#fcf0ed;--radius:12px;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;color:var(--ink);font-size:16px}
+  :root{--navy:#102d3b;--navy-light:#1d3b49;--ink:#203944;--teal:#168775;--teal-light:#e8f6f1;--muted:#6b7f8c;--border:#e1e8ec;--bg:#f7f2e9;--white:#fff;--risk:#bb4d42;--risk-light:#fcf0ed;--radius:12px;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;color:var(--ink);font-size:16px}
   *{box-sizing:border-box}body{margin:0;background:var(--bg);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:wait;opacity:.55}button,input,select,textarea{color:inherit}svg{flex-shrink:0;vertical-align:middle}button:focus-visible,a:focus-visible{outline:3px solid #77cdb8;outline-offset:4px}h1,h2,h3,h4,p{margin:0}button{border:0}input,select,textarea{min-width:0}input[type=number]{appearance:textfield}::selection{background:#b4e6d8}html{scroll-behavior:smooth}dialog{color:inherit}[hidden]{display:none!important}
 }
 .mono{font-family:"Cascadia Code","Consolas",monospace;font-variant-numeric:tabular-nums}
