@@ -53,7 +53,7 @@
 .notice{font-size:.7rem;padding:12px 13px}
 .footer{flex-direction:column;gap:3px;font-size:.62rem;margin-top:25px;padding-top:18px}
 .mobile-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;z-index:40;height:calc(69px + env(safe-area-inset-bottom));padding:5px 8px env(safe-area-inset-bottom);background:#fffffff5;border-top:1px solid var(--border);backdrop-filter:blur(12px)}
-.mobile-nav a{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;font-size:.63rem;color:#8b9da7;position:relative}
+.mobile-nav a{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;font-size:.63rem;color:var(--muted);position:relative}
 .mobile-nav a svg{width:20px;height:20px}
 .mobile-nav a.active{color:var(--teal);font-weight:600}
 .mobile-nav a.active:before{content:'';position:absolute;top:-6px;width:25px;height:3px;border-radius:0 0 5px 5px;background:var(--teal)}
@@ -111,28 +111,28 @@ label.field-label{font-size:.76rem}
 #toast{bottom:calc(85px + env(safe-area-inset-bottom));font-size:.77rem}
 
 /* The mobile client has its own home and navigation, even when opened on a desktop. */
-body { background: #e9dfd1; }
+body { background: var(--canvas); }
 #app { max-width: 480px; min-height: 100dvh; margin: 0 auto; background: var(--bg); box-shadow: 0 0 50px #183d4c08; }
 .mobile-app { min-height: 100dvh; margin: 0; }
 .mobile-topbar { padding-top: env(safe-area-inset-top); height: calc(68px + env(safe-area-inset-top)); }
 .mobile-brand { display: flex; }
-.mobile-brand .brand-mark { display: grid; place-items: center; color: #68d3b9; flex-shrink: 0; }
-.mobile-brand small { display: block; margin-top: 3px; color: #8098a2; font: 10px Consolas, monospace; letter-spacing: 1px; }
+.mobile-brand .brand-mark { display: grid; place-items: center; color: var(--nav-accent); flex-shrink: 0; }
+.mobile-brand small { display: block; margin-top: 3px; color: var(--muted); font: 10px Consolas, monospace; letter-spacing: 1px; }
 .top-actions { display: flex; align-items: center; }
 .mobile-content { padding-top: 20px; }
 .mobile-page-label { font-size: .75rem; color: var(--teal); margin-bottom: 18px; letter-spacing: 1px; }
 .mobile-nav { width: min(100%, 480px); left: 50%; right: auto; transform: translateX(-50%); }
 .mobile-hero { background: var(--navy); border-radius: 16px; padding: 25px 22px 23px; position: relative; overflow: hidden; color: white; }
-.mobile-hero-eyebrow { color: #8ad9c6; font-size: .72rem; display: flex; align-items: center; gap: 6px; }
+.mobile-hero-eyebrow { color: var(--nav-accent); font-size: .72rem; display: flex; align-items: center; gap: 6px; }
 .mobile-hero h1 { font-size: 1.7rem; line-height: 1.6; letter-spacing: -.6px; margin: 13px 0 8px; position: relative; z-index: 1; }
-.mobile-hero p { font-size: .78rem; line-height: 1.9; color: #afc5ce; position: relative; z-index: 1; max-width: 220px; }
-.mobile-scan-cta { background: #b6eddb; border-color: #b6eddb; color: #145646; margin-top: 20px; font-size: .8rem; min-height: 42px; position: relative; z-index: 1; }
-.mobile-scan-cta:hover { background: #d4f7eb; border-color: #d4f7eb; }
-.mobile-hero-decoration { width: 150px; height: 150px; border: 1px solid #3b6470; border-radius: 50%; display: grid; place-items: center; color: #659b9d; position: absolute; right: -46px; bottom: -14px; transform: rotate(-12deg); opacity: .45; }
+.mobile-hero p { font-size: .78rem; line-height: 1.9; color: var(--nav-text); position: relative; z-index: 1; max-width: 220px; }
+.mobile-scan-cta { background: #cae9dc; border-color: #cae9dc; color: #164f45; margin-top: 20px; font-size: .8rem; min-height: 42px; position: relative; z-index: 1; }
+.mobile-scan-cta:hover { background: #dcf1e7; border-color: #dcf1e7; }
+.mobile-hero-decoration { width: 150px; height: 150px; border: 1px solid #4a7176; border-radius: 50%; display: grid; place-items: center; color: #78a2a2; position: absolute; right: -46px; bottom: -14px; transform: rotate(-12deg); opacity: .45; }
 .mobile-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin: 18px 0 29px; }
-.mobile-shortcut { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--border); background: white; padding: 16px 8px; border-radius: 11px; font-size: .76rem; color: #4a6571; }
+.mobile-shortcut { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--border); background: var(--white); padding: 16px 8px; border-radius: 11px; font-size: .76rem; color: var(--ink); }
 .mobile-shortcut svg { width: 21px; height: 21px; color: var(--teal); }
-.mobile-shortcut:hover { border-color: #8bc2b4; background: #f3fbf8; }
+.mobile-shortcut:hover { border-color: #accabc; background: var(--surface-soft); }
 .mobile-market-tabs { margin: 13px 0 23px; }
 .mobile-results-heading { margin-bottom: 13px; }
 .mobile-results-heading #results-note { display: none; }
@@ -143,8 +143,8 @@ body { background: #e9dfd1; }
 .mobile-company-info { min-width: 0; flex: 1; }
 .mobile-company-info h3 { font-size: .87rem; font-weight: 650; }
 .mobile-company-info h3 span { font-size: .74rem; color: var(--muted); font-weight: 400; margin-left: 5px; }
-.mobile-company-info p { font-size: .65rem; color: #8a9da7; margin-top: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mobile-company-info p { font-size: .65rem; color: var(--muted); margin-top: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mobile-company-end { display: flex; align-items: center; gap: 11px; color: #91a6af; }
 .mobile-disclaimer { margin-top: 24px; }
-.footer { display: block; margin-top: 27px; border-top: 1px solid var(--border); padding-top: 17px; color: #8798a2; font-size: .65rem; line-height: 1.9; }
-@media print { body { background: white; } #app, .app-body { max-width: none; margin: 0; padding: 0; box-shadow: none; } .main-content { max-width: none; padding: 10mm; } }
+.footer { display: block; margin-top: 27px; border-top: 1px solid var(--border); padding-top: 17px; color: var(--muted); font-size: .65rem; line-height: 1.9; }
+@media print { body { background: var(--white); } #app, .app-body { max-width: none; margin: 0; padding: 0; box-shadow: none; } .main-content { max-width: none; padding: 10mm; } }
