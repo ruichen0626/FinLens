@@ -13,10 +13,13 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
   const nativeFetch = globalThis.fetch;
   let failNews = false; let newsRequests = 0;
   let mopsRequest; let hangMops = false;
+  const authRequests = [];
   const workers = new Set();
   const globals = { window: dom.window, document: dom.window.document, navigator: dom.window.navigator, location: dom.window.location,
     ResizeObserver: class { observe() {} disconnect() {} },
     fetch: async (input, init = {}) => {
+      const path = new URL(input, base).pathname;
+      if (['/api/register', '/api/login'].includes(path)) authRequests.push({ path, body: JSON.parse(init.body) });
       if (new URL(input, base).pathname === '/api/mops-report') {
         mopsRequest = new URL(input, base);
         if (hangMops) return new Promise(() => {});
@@ -110,10 +113,22 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
     assert.equal($('#report-year').value, '2025');
     assert.equal($('#report-text').value, '本公司及子公司合併財務報告，營業收入、應收帳款及現金流量。');
     await go('/analysis'); await until(() => $('#save-analysis'), 'retained analysis result');
-    $('#save-analysis').click(); assert.ok($('#auth-form')); $('#toggle-auth').click();
+    $('#save-analysis').click(); assert.ok($('#auth-form')); assert.equal($('#auth-password-confirm'), null); $('#toggle-auth').click();
     assert.equal($('#auth-email'), null); assert.equal($('#auth-name'), null);
+    assert.equal($('#auth-password-confirm').type, 'password'); assert.equal($('#auth-password-confirm').required, true);
+    assert.equal($('#auth-password-confirm').autocomplete, 'new-password'); assert.equal($('#auth-password-confirm').maxLength, 128);
     input('#auth-username', 'ui-researcher'); input('#auth-password', 'Secure-ui-password-123'); submit('#auth-form');
+    await until(() => $('#auth-error')?.textContent.includes('請再次輸入密碼'), 'empty confirmation prevents signup');
+    assert.equal(authRequests.length, 0); assert.equal(db.prepare('SELECT count(*) AS n FROM users').get().n, 0);
+    assert.equal(dom.window.document.activeElement, $('#auth-password-confirm')); assert.equal($('#auth-password-confirm').getAttribute('aria-invalid'), 'true');
+    input('#auth-password-confirm', 'Secure-ui-password-123 ');
+    assert.equal($('#auth-error').textContent, ''); assert.equal($('#auth-password-confirm').hasAttribute('aria-invalid'), false);
+    submit('#auth-form'); await until(() => $('#auth-error')?.textContent.includes('兩次輸入的密碼不一致'), 'confirmation compares the exact password');
+    assert.equal(authRequests.length, 0); assert.equal(db.prepare('SELECT count(*) AS n FROM users').get().n, 0); assert.equal($('#auth-submit').disabled, false);
+    input('#auth-password-confirm', 'Secure-ui-password-123'); submit('#auth-form');
     await until(() => $('#save-analysis')?.textContent.includes('已保存'), 'inline signup and save');
+    assert.equal(authRequests.length, 1); assert.equal(authRequests[0].path, '/api/register');
+    assert.deepEqual(Object.keys(authRequests[0].body).sort(), ['password', 'username']);
     assert.equal(db.prepare('SELECT count(*) AS n FROM reports').get().n, 1);
     assert.equal(db.prepare('SELECT username FROM users').get().username, 'ui-researcher');
     assert.equal(db.prepare('SELECT email FROM users').get().email, '');
@@ -124,6 +139,11 @@ for (const client of ['web', 'mobile']) test(`${client}: independent navigation,
     await until(() => $('.profile-summary strong')?.textContent === '新的研究者', 'saved profile');
     assert.equal(db.prepare('SELECT email FROM users').get().email, 'later@example.com');
     $('[data-action="logout"]').click(); await until(() => $('[data-action="login"]'), 'logout');
+    $('[data-action="login"]').click(); assert.equal($('#auth-password-confirm'), null);
+    input('#auth-username', 'ui-researcher'); input('#auth-password', 'Secure-ui-password-123'); submit('#auth-form');
+    await until(() => $('[data-action="logout"]'), 'login still uses a single password');
+    assert.equal(authRequests.filter(request => request.path === '/api/login').length, 1);
+    $('[data-action="logout"]').click(); await until(() => $('[data-action="login"]'), 'logout after login verification');
     await go('/history'); assert.equal($('[data-open-report]'), null);
     assert.equal(dom.window.location.pathname, `/${client}/`);
     assert.equal(dom.window.document.querySelectorAll('iframe').length, 0);

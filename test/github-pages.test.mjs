@@ -87,6 +87,7 @@ for (const client of ['web', 'mobile']) test(`Pages ${client}: loads without an 
     $('#scan-form').dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
     await until(() => $('#save-analysis')); assert.equal($('.score-number').textContent, '-0.8462456444298838');
     $('#save-analysis').click(); $('#toggle-auth').click(); input('#auth-username', 'pages-user'); input('#auth-password', 'Password-1234');
+    input('#auth-password-confirm', 'Password-1234');
     $('#auth-form').dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
     await until(() => $('#auth-error')?.textContent); assert.match($('#auth-error').textContent, /靜態網站.*會員資料庫/);
     $('#close-modal').click(); dom.window.location.hash = '/company/2330';
